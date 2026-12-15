@@ -1,0 +1,79 @@
+import { masteryOf } from '../../learning/leitner.ts';
+import { allSituations } from '../../learning/situations.ts';
+import { presetOf, PRESETS } from '../../engine/rules.ts';
+import { useApp } from '../state.tsx';
+
+export function Home() {
+  const { go, progress, rules } = useApp();
+  const all = allSituations(rules);
+  const mastered = all.filter((s) => masteryOf(progress.cards[s.key]) === 'maitrise').length;
+  const due = all.filter((s) => {
+    const c = progress.cards[s.key];
+    return c && c.attempts > 0 && Date.now() >= c.due;
+  }).length;
+  const preset = presetOf(rules);
+  const acc = progress.stats.decisions ? Math.round((progress.stats.correct / progress.stats.decisions) * 100) : null;
+
+  return (
+    <div className="screen home">
+      <div className="home-hero">
+        <div className="logo" aria-hidden="true">
+          <span>♠</span>
+          <span className="red">♥</span>
+        </div>
+        <h1>BlackJackLearn</h1>
+        <p className="muted">Comprendre chaque décision, jusqu’au réflexe.</p>
+      </div>
+
+      <div className="home-stats">
+        <div>
+          <b>{mastered}</b>
+          <span>/ {all.length} maîtrisées</span>
+        </div>
+        <div>
+          <b>{due}</b>
+          <span>à revoir</span>
+        </div>
+        <div>
+          <b>{acc === null ? '–' : `${acc} %`}</b>
+          <span>de justesse</span>
+        </div>
+      </div>
+
+      <nav className="menu">
+        <button className="menu-item story" disabled>
+          <b>Histoire</b>
+          <span>Bientôt (V2)</span>
+        </button>
+        <button className="menu-item primary" onClick={() => go({ name: 'train' })}>
+          <b>Entraînement</b>
+          <span>{due > 0 ? `${due} situation(s) à revoir` : 'Par famille ou mes erreurs'}</span>
+        </button>
+        <button className="menu-item" onClick={() => go({ name: 'free' })}>
+          <b>Table libre</b>
+          <span>{progress.bankroll.toLocaleString('fr-FR')} € fictifs</span>
+        </button>
+        <button className="menu-item" onClick={() => go({ name: 'exam' })}>
+          <b>Examen</b>
+          <span>{progress.stats.bestExam !== null ? `Meilleur : ${Math.round(progress.stats.bestExam * 100)} %` : 'Sans aide, chronométré'}</span>
+        </button>
+        <button className="menu-item" onClick={() => go({ name: 'notebook' })}>
+          <b>Mon carnet</b>
+          <span>Le tableau que tu construis</span>
+        </button>
+        <div className="menu-row">
+          <button className="menu-item small" onClick={() => go({ name: 'principles' })}>
+            <b>Principes</b>
+          </button>
+          <button className="menu-item small" onClick={() => go({ name: 'about' })}>
+            <b>À savoir</b>
+          </button>
+          <button className="menu-item small" onClick={() => go({ name: 'settings' })}>
+            <b>Réglages</b>
+          </button>
+        </div>
+      </nav>
+      <p className="muted small center">Règles : {preset === 'custom' ? 'personnalisées' : PRESETS[preset].label}</p>
+    </div>
+  );
+}

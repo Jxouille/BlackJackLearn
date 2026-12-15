@@ -1,0 +1,124 @@
+/**
+ * Progression du joueur : stockée dans IndexedDB (via idb-keyval), avec
+ * export / import JSON (iOS peut effacer les données d'une PWA peu utilisée).
+ */
+import { get, set, del } from 'idb-keyval';
+import { DEFAULT_RULES, type PresetId, type Rules } from '../engine/rules.ts';
+import type { CardState } from '../learning/leitner.ts';
+
+export const SCHEMA = 1;
+const KEY = 'bjl-progress';
+
+export interface Settings {
+  preset: PresetId;
+  rules: Rules;
+  /** Coach actif à la table libre. */
+  coachFreePlay: boolean;
+  /** Secondes par décision en examen. */
+  examSeconds: number;
+}
+
+export interface Stats {
+  decisions: number;
+  correct: number;
+  points: number;
+  handsPlayed: number;
+  bestExam: number | null;
+}
+
+export interface Progress {
+  schema: number;
+  cards: Record<string, CardState>;
+  stats: Stats;
+  settings: Settings;
+  /** Bankroll virtuelle de la table libre (en euros fictifs). */
+  bankroll: number;
+}
+
+export const START_BANKROLL = 1000;
+
+export function defaultProgress(): Progress {
+  return {
+    schema: SCHEMA,
+    cards: {},
+    stats: { decisions: 0, correct: 0, points: 0, handsPlayed: 0, bestExam: null },
+    settings: { preset: 'fr', rules: DEFAULT_RULES, coachFreePlay: true, examSeconds: 10 },
+    bankroll: START_BANKROLL,
+  };
+}
+
+/** Complète une progression ancienne/incomplète avec les valeurs par défaut. */
+function normalize(p: Partial<Progress>): Progress {
+  const d = defaultProgress();
+  return {
+    schema: SCHEMA,
+    cards: p.cards ?? {},
+    stats: { ...d.stats, ...p.stats },
+    settings: { ...d.settings, ...p.settings, rules: { ...d.settings.rules, ...p.settings?.rules } },
+    bankroll: typeof p.bankroll === 'number' ? p.bankroll : d.bankroll,
+  };
+}
+
+export async function loadProgress(): Promise<Progress> {
+  try {
+    const p = await get<Partial<Progress>>(KEY);
+    return p ? normalize(p) : defaultProgress();
+  } catch {
+    return defaultProgress();
+  }
+}
+
+export async function saveProgress(p: Progress): Promise<void> {
+  await set(KEY, p);
+}
+
+export async function resetProgress(): Promise<void> {
+  await del(KEY);
+}
+
+export function exportJSON(p: Progress): string {
+  return JSON.stringify({ app: 'BlackJackLearn', exportedAt: new Date().toISOString(), progress: p }, null, 2);
+}
+
+/**
+ * Fusionne deux progressions (ex. iPhone + PC) sans rien perdre :
+ * pour chaque fiche, on garde la version la plus récemment révisée ;
+ * les compteurs prennent le maximum ; les réglages restent ceux de l'appareil.
+ */
+export function mergeProgress(local: Progress, incoming: Progress): Progress {
+  const cards = { ...local.cards };
+  for (const [k, c] of Object.entries(incoming.cards)) {
+    const mine = cards[k];
+    if (!mine || c.lastSeen > mine.lastSeen) cards[k] = c;
+  }
+  const best = (a: number | null, b: number | null) => (a === null ? b : b === null ? a : Math.max(a, b));
+  return {
+    ...local,
+    cards,
+    stats: {
+      decisions: Math.max(local.stats.decisions, incoming.stats.decisions),
+      correct: Math.max(local.stats.correct, incoming.stats.correct),
+      points: Math.max(local.stats.points, incoming.stats.points),
+      handsPlayed: Math.max(local.stats.handsPlayed, incoming.stats.handsPlayed),
+      bestExam: best(local.stats.bestExam, incoming.stats.bestExam),
+    },
+  };
+}
+
+/** Lit un fichier exporté. Lève une erreur claire si ce n'est pas le bon format. */
+export function importJSON(text: string): Progress {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Ce fichier n’est pas un JSON valide.');
+  }
+  const d = data as { app?: string; progress?: Partial<Progress> };
+  if (d.app !== 'BlackJackLearn' || !d.progress || typeof d.progress !== 'object') {
+    throw new Error('Ce fichier ne vient pas de BlackJackLearn.');
+  }
+  if ((d.progress.schema ?? 0) > SCHEMA) {
+    throw new Error('Ce fichier vient d’une version plus récente de l’app : mets-la à jour d’abord.');
+  }
+  return normalize(d.progress);
+}
