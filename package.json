@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "audit:strategy": "AUDIT=1 vitest run src/strategy/audit.test.ts",
+    "audit:strategy": "AUDIT=1 vitest run src/strategy/audit.test.ts src/strategy/deviations.test.ts",
     "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
