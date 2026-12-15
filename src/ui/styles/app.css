@@ -1157,3 +1157,327 @@ summary {
 .dot.on {
   background: var(--gold);
 }
+
+/* ==========================================================
+   Micro-interactions (« peps »)
+   ========================================================== */
+
+/* Boutons : enfoncement élastique au toucher, léger survol sur PC */
+.btn,
+.action-btn,
+.menu-item,
+.list-item,
+.chip,
+.nb-cell,
+.tabs button {
+  transition:
+    transform 0.16s cubic-bezier(0.3, 1.7, 0.5, 1),
+    box-shadow 0.16s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+.btn:active:not(:disabled),
+.menu-item:active:not(:disabled),
+.list-item:active:not(:disabled),
+.chip:active:not(:disabled),
+.nb-cell:active {
+  transform: scale(0.95);
+}
+.action-btn:active:not(:disabled) {
+  transform: scale(0.94) translateY(2px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .action-btn:hover:not(:disabled),
+  .menu-item:hover:not(:disabled),
+  .list-item:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  }
+  .chip:hover:not(:disabled) {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+  .cards .card:hover {
+    transform: translateY(-6px);
+    transition: transform 0.2s ease;
+  }
+}
+.chip.selected {
+  animation: chip-pick 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes chip-pick {
+  40% {
+    transform: translateY(-8px) rotate(12deg);
+  }
+}
+
+/* Lueur dorée qui balaie le bouton principal */
+.menu-item.primary,
+.btn.primary.big {
+  position: relative;
+  overflow: hidden;
+}
+.menu-item.primary::after,
+.btn.primary.big::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: sheen 4.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0%,
+  70% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* Accueil : apparition en cascade */
+.home-hero,
+.home-stats > div,
+.menu > * {
+  animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.home-stats > div:nth-child(1) { animation-delay: 0.05s; }
+.home-stats > div:nth-child(2) { animation-delay: 0.1s; }
+.home-stats > div:nth-child(3) { animation-delay: 0.15s; }
+.menu > :nth-child(1) { animation-delay: 0.18s; }
+.menu > :nth-child(2) { animation-delay: 0.23s; }
+.menu > :nth-child(3) { animation-delay: 0.28s; }
+.menu > :nth-child(4) { animation-delay: 0.33s; }
+.menu > :nth-child(5) { animation-delay: 0.38s; }
+.menu > :nth-child(6) { animation-delay: 0.43s; }
+.list > *,
+.principle {
+  animation: rise 0.4s ease-out both;
+}
+.list > :nth-child(2) { animation-delay: 0.04s; }
+.list > :nth-child(3) { animation-delay: 0.08s; }
+.list > :nth-child(4) { animation-delay: 0.12s; }
+.list > :nth-child(5) { animation-delay: 0.16s; }
+.list > :nth-child(6) { animation-delay: 0.2s; }
+.list > :nth-child(7) { animation-delay: 0.24s; }
+.list > :nth-child(8) { animation-delay: 0.28s; }
+.list > :nth-child(n + 9) { animation-delay: 0.32s; }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.logo span {
+  display: inline-block;
+  animation: bob 3s ease-in-out infinite;
+}
+.logo span:nth-child(2) {
+  animation-delay: 0.4s;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+}
+
+/* Cartes : distribution avec un petit rebond */
+.deal {
+  animation: deal 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+/* Tapis : secousse sur une erreur, lueur sur une bonne réponse / un gain */
+.felt.shake .player-zone {
+  animation: shake 0.42s ease;
+}
+/* (deux noms d'animation pour pouvoir rejouer la secousse à chaque erreur) */
+.felt.shake.s1 .player-zone {
+  animation-name: shake2;
+}
+@keyframes shake {
+  20% { transform: translateX(-9px) rotate(-1.5deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes shake2 {
+  20% { transform: translateX(-9px) rotate(-1.5deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+.felt.glow {
+  animation: glow 1s ease-out;
+}
+@keyframes glow {
+  30% {
+    box-shadow:
+      inset 0 0 0 3px rgba(227, 185, 85, 0.9),
+      inset 0 0 60px rgba(227, 185, 85, 0.35);
+  }
+}
+
+/* Gerbe de symboles */
+.feedback-ok,
+.round-net {
+  position: relative;
+}
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.burst-part {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: burst 0.95s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+.burst-part.gold {
+  fill: var(--gold);
+}
+.burst-part.red {
+  fill: #ff7a6e;
+}
+@keyframes burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2) rotate(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) scale(1) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+/* Nombres qui sautent quand ils changent */
+.pop,
+.countup {
+  display: inline-block;
+  animation: pop-num 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes pop-num {
+  0% {
+    transform: scale(1.35);
+  }
+}
+.streak {
+  margin-right: 6px;
+}
+
+/* Bannière « Série de 5 ! » */
+.flash {
+  position: fixed;
+  z-index: 25;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  padding: 12px 22px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #f3c763, #e09a2d);
+  color: #2a1700;
+  font-weight: 800;
+  font-size: 1.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  animation: flash 1.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  pointer-events: none;
+  white-space: nowrap;
+}
+@keyframes flash {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
+  28% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -70%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Niveau : le dernier point allumé s'illumine */
+.dot.on:last-of-type,
+.dot.on:has(+ .dot:not(.on)) {
+  animation: dot-on 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
+  box-shadow: 0 0 8px rgba(227, 185, 85, 0.8);
+}
+@keyframes dot-on {
+  0% {
+    transform: scale(0.2);
+  }
+}
+
+/* Coach : la bulle arrive en glissant, l'avatar fait un petit signe */
+.coach {
+  animation: coach-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes coach-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+.coach-avatar {
+  animation: wave 0.8s ease 0.2s;
+}
+@keyframes wave {
+  30% { transform: rotate(-14deg); }
+  60% { transform: rotate(10deg); }
+}
+
+/* Carnet : les cases maîtrisées apparaissent avec un petit retournement */
+.nb-cell.m-maitrise {
+  animation: cell-flip 0.5s ease both;
+}
+@keyframes cell-flip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+.nb-cell.m-rechute {
+  animation: pulse-orange 1.8s ease-in-out infinite;
+}
+@keyframes pulse-orange {
+  50% {
+    box-shadow: 0 0 0 3px rgba(240, 149, 58, 0.35);
+  }
+}
+
+/* Feuille « Pourquoi ? » : barres qui se remplissent */
+.ev-fill {
+  animation: fill 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  transform-origin: left;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Respect du réglage système « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

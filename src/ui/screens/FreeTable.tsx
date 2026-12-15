@@ -15,6 +15,7 @@ import { ActionBar, InsuranceBar } from '../components/ActionBar.tsx';
 import { CoachBubble, WhyPanel, type Choice } from '../components/Coach.tsx';
 import { Header, useKeys } from '../components/common.tsx';
 import { TableView, type HandView } from '../components/TableView.tsx';
+import { Burst, CountUp } from '../components/fx.tsx';
 import { useApp } from '../state.tsx';
 
 const CHIPS = [5, 10, 25, 50, 100];
@@ -58,6 +59,7 @@ export function FreeTable() {
   const [dealerShown, setDealerShown] = useState(1);
   const coach = progress.settings.coachFreePlay;
   const bankroll = progress.bankroll;
+  const handsPlayed = progress.stats.handsPlayed;
 
   // Révélation progressive des cartes du dealer à la fin de la main.
   const done = round?.phase === 'done';
@@ -187,7 +189,7 @@ export function FreeTable() {
         title="Table libre"
         right={
           <span className="score" title="Bankroll fictive">
-            {bankroll.toLocaleString('fr-FR')} €
+            <CountUp value={bankroll} format={(n) => `${n.toLocaleString('fr-FR')} €`} />
           </span>
         }
       />
@@ -198,6 +200,7 @@ export function FreeTable() {
           dealerHidden={rules.holeCard && !done ? 1 : 0}
           showSlot={!rules.holeCard && !done}
           hands={hands}
+          fx={feedback ? 'shake s0' : done && !revealing && round.outcome!.net > 0 ? 'glow' : ''}
         />
       ) : (
         <div className="felt felt-empty">
@@ -218,7 +221,10 @@ export function FreeTable() {
           />
         )}
         {round && done && !revealing && !feedback && (
-          <p className={`round-net ${round.outcome!.net > 0 ? 'win' : round.outcome!.net < 0 ? 'lose' : ''}`}>
+          <p className={`round-net pop ${round.outcome!.net > 0 ? 'win' : round.outcome!.net < 0 ? 'lose' : ''}`}>
+            {round.outcome!.net > 0 && (
+              <Burst trigger={handsPlayed} big={round.outcome!.hands.some((h) => h.result === 'blackjack')} />
+            )}
             {round.outcome!.dealerBlackjack ? 'Blackjack du dealer. ' : round.outcome!.dealerBust ? 'Le dealer saute ! ' : ''}
             {round.outcome!.insuranceNet !== 0 ? `Assurance ${euros(round.outcome!.insuranceNet)}. ` : ''}
             Bilan : {euros(round.outcome!.net)}

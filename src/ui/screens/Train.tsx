@@ -10,6 +10,7 @@ import { familiesFor } from '../../strategy/principles.ts';
 import { ActionBar, InsuranceBar } from '../components/ActionBar.tsx';
 import { CoachBubble, HintBox, WhyPanel, type Choice } from '../components/Coach.tsx';
 import { Header, useKeys } from '../components/common.tsx';
+import { Burst, Flash } from '../components/fx.tsx';
 import { TableView } from '../components/TableView.tsx';
 import { makeQuestion, POINTS, type Question } from '../question.ts';
 import { useApp } from '../state.tsx';
@@ -66,6 +67,9 @@ function FilterPicker({ onPick }: { onPick: (f: TrainingFilter) => void }) {
 
 type Phase = 'ask' | 'right' | 'wrong';
 
+/** Petites variations pour que « bien joué » ne soit pas toujours le même. */
+const PRAISE = ['Bien joué', 'Exact', 'Parfait', 'Bien vu', 'Juste', 'Impeccable', 'Propre'];
+
 /** Niveau de la case (0 à 4) après la réponse, et quand elle reviendra. */
 function CardProgress({ card, hinted, wrong }: { card?: CardState; hinted?: boolean; wrong?: boolean }) {
   if (!card) return null;
@@ -112,6 +116,8 @@ function Drill({ filter }: { filter: TrainingFilter }) {
   const [why, setWhy] = useState(false);
   const [session, setSession] = useState({ n: 0, ok: 0, streak: 0, points: 0 });
   const timer = useRef<number | undefined>(undefined);
+  // Effets visuels : gerbe (bonne réponse), secousse (erreur), bannière de série.
+  const [fx, setFx] = useState({ burst: 0, big: false, shake: 0, flash: 0, flashText: '' });
 
   const goNext = useCallback(() => {
     window.clearTimeout(timer.current);
@@ -128,8 +134,21 @@ function Drill({ filter }: { filter: TrainingFilter }) {
       const ok = c === q.correct;
       const pts = ok ? POINTS[hint]! : 0;
       recordDecision(q.sit.key, ok ? (hint === 0 ? 'correct' : 'hinted') : 'wrong', pts);
-      setSession((s) => ({ n: s.n + 1, ok: s.ok + (ok ? 1 : 0), streak: ok ? s.streak + 1 : 0, points: s.points + pts }));
+      const streak = ok ? session.streak + 1 : 0;
+      setSession((s) => ({ n: s.n + 1, ok: s.ok + (ok ? 1 : 0), streak, points: s.points + pts }));
       setChosen(c);
+      const milestone = [3, 5, 10, 15, 20, 30, 50, 75, 100].includes(streak);
+      setFx((f) =>
+        ok
+          ? {
+              ...f,
+              burst: f.burst + 1,
+              big: milestone,
+              flash: milestone ? f.flash + 1 : f.flash,
+              flashText: milestone ? `Série de ${streak} ! 🔥` : f.flashText,
+            }
+          : { ...f, shake: f.shake + 1 },
+      );
       if (ok) {
         setPhase('right');
         timer.current = window.setTimeout(goNext, hint > 0 ? 2000 : 1500);
@@ -137,7 +156,7 @@ function Drill({ filter }: { filter: TrainingFilter }) {
         setPhase('wrong');
       }
     },
-    [q, phase, hint, recordDecision, goNext],
+    [q, phase, hint, recordDecision, goNext, session.streak],
   );
 
   const keys = useMemo(
@@ -176,8 +195,14 @@ function Drill({ filter }: { filter: TrainingFilter }) {
         onBack={() => go({ name: 'train' })}
         right={
           <span className="score" title="Série de bonnes réponses / réponses de la séance">
-            {session.streak > 1 ? `🔥${session.streak} · ` : ''}
-            {session.ok}/{session.n}
+            {session.streak > 1 && (
+              <span key={session.streak} className="streak pop">
+                🔥{session.streak}
+              </span>
+            )}
+            <span key={session.n} className="pop">
+              {session.ok}/{session.n}
+            </span>
           </span>
         }
       />
@@ -187,12 +212,15 @@ function Drill({ filter }: { filter: TrainingFilter }) {
         dealerHidden={q.hole ? 1 : 0}
         showSlot={!rules.holeCard}
         hands={[{ cards: q.cards }]}
+        fx={phase === 'wrong' ? `shake s${fx.shake % 2}` : phase === 'right' ? 'glow' : ''}
       />
+      <Flash text={fx.flashText} trigger={fx.flash} />
 
       <div className="panel">
         {phase === 'right' && (
           <div className="feedback-ok" role="status">
-            ✓ {hint > 0 ? `Juste (avec indice : +${POINTS[hint]} pts)` : 'Bien joué'}
+            <Burst trigger={fx.burst} big={fx.big} />
+            ✓ {hint > 0 ? `Juste (avec indice : +${POINTS[hint]} pts)` : PRAISE[fx.burst % PRAISE.length]}
             <CardProgress card={progress.cards[q.sit.key]} hinted={hint > 0} />
           </div>
         )}

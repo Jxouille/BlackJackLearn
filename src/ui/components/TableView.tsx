@@ -25,7 +25,10 @@ export function TableView({
   showSlot,
   hands,
   rules,
+  fx = '',
 }: {
+  /** Classe d'effet sur le tapis : 'shake' (erreur), 'glow' (bonne réponse / gain). */
+  fx?: string;
   dealer: Card[];
   /** Nombre de cartes du dealer face cachée (à la fin de sa main). */
   dealerHidden?: number;
@@ -37,7 +40,7 @@ export function TableView({
   const hidden = dealerHidden ?? 0;
   const visibleDealer = dealer.slice(0, dealer.length - hidden);
   return (
-    <div className="felt">
+    <div className={`felt ${fx}`}>
       <div className="felt-rules">
         {rules.holeCard ? 'Carte cachée' : 'Pas de carte cachée'} · BJ {rules.blackjackPays === 1.5 ? '3:2' : '6:5'} ·{' '}
         {rules.dealerHitsSoft17 ? 'tire' : 'reste'} sur 17 souple

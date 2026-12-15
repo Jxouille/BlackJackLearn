@@ -3,6 +3,7 @@ import { todayKey } from '../../storage/progress.ts';
 import { allSituations } from '../../learning/situations.ts';
 import { presetOf, PRESETS } from '../../engine/rules.ts';
 import { useApp } from '../state.tsx';
+import { CountUp } from '../components/fx.tsx';
 
 export function Home() {
   const { go, progress, rules } = useApp();
@@ -30,15 +31,21 @@ export function Home() {
 
       <div className="home-stats">
         <div>
-          <b>{mastered}</b>
+          <b>
+            <CountUp value={mastered} />
+          </b>
           <span>/ {all.length} maîtrisées</span>
         </div>
         <div>
-          <b>{learning}</b>
+          <b>
+            <CountUp value={learning} />
+          </b>
           <span>en cours</span>
         </div>
         <div>
-          <b>{today}</b>
+          <b>
+            <CountUp value={today} />
+          </b>
           <span>révisions aujourd’hui</span>
         </div>
       </div>
