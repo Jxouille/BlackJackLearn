@@ -35,6 +35,25 @@ export function todayKey(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** Avancement dans l'histoire. */
+export interface StoryProgress {
+  /** Chapitre en cours (null = aucun), scène et position dans la scène. */
+  current: { chapter: number; scene: number; pc: number } | null;
+  /** Chapitres terminés. */
+  done: number[];
+  /** Scènes déjà vues (pour le journal). */
+  seen: string[];
+  flags: string[];
+  /** Relations avec les personnages (+/-). */
+  rel: Record<string, number>;
+  /** Nombre de prises tournées par épreuve (pour le clap « PRISE 3 »). */
+  takes: Record<string, number>;
+}
+
+export function defaultStory(): StoryProgress {
+  return { current: null, done: [], seen: [], flags: [], rel: {}, takes: {} };
+}
+
 export interface Progress {
   schema: number;
   cards: Record<string, CardState>;
@@ -42,6 +61,7 @@ export interface Progress {
   settings: Settings;
   /** Bankroll virtuelle de la table libre (en euros fictifs). */
   bankroll: number;
+  story: StoryProgress;
 }
 
 export const START_BANKROLL = 1000;
@@ -53,6 +73,7 @@ export function defaultProgress(): Progress {
     stats: { decisions: 0, correct: 0, points: 0, handsPlayed: 0, bestExam: null, day: todayKey(), dayCount: 0, dayCorrect: 0 },
     settings: { preset: 'fr', rules: DEFAULT_RULES, coachFreePlay: true, examSeconds: 10 },
     bankroll: START_BANKROLL,
+    story: defaultStory(),
   };
 }
 
@@ -65,6 +86,7 @@ function normalize(p: Partial<Progress>): Progress {
     stats: { ...d.stats, ...p.stats },
     settings: { ...d.settings, ...p.settings, rules: { ...d.settings.rules, ...p.settings?.rules } },
     bankroll: typeof p.bankroll === 'number' ? p.bankroll : d.bankroll,
+    story: { ...defaultStory(), ...p.story },
   };
 }
 
@@ -101,8 +123,19 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
     if (!mine || c.lastSeen > mine.lastSeen) cards[k] = c;
   }
   const best = (a: number | null, b: number | null) => (a === null ? b : b === null ? a : Math.max(a, b));
+  // Histoire : on garde l'appareil le plus avancé, et l'union des scènes vues.
+  const ls = local.story;
+  const is = incoming.story;
+  const further = is.done.length > ls.done.length ? is : ls;
+  const story = {
+    ...further,
+    done: [...new Set([...ls.done, ...is.done])].sort((a, b) => a - b),
+    seen: [...new Set([...ls.seen, ...is.seen])],
+    flags: [...new Set([...ls.flags, ...is.flags])],
+  };
   return {
     ...local,
+    story,
     cards,
     stats: {
       decisions: Math.max(local.stats.decisions, incoming.stats.decisions),

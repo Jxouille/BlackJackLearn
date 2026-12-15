@@ -51,9 +51,15 @@ export function Home() {
       </div>
 
       <nav className="menu">
-        <button className="menu-item story" disabled>
-          <b>Histoire</b>
-          <span>Bientôt (V2)</span>
+        <button className="menu-item story" onClick={() => go({ name: 'story' })}>
+          <b>🎬 Histoire</b>
+          <span>
+            {progress.story.current
+              ? `Reprendre le chapitre ${progress.story.current.chapter}`
+              : progress.story.done.length > 0
+                ? `${progress.story.done.length} chapitre(s) tourné(s)`
+                : 'Silence, on compte !'}
+          </span>
         </button>
         <button className="menu-item primary" onClick={() => go({ name: 'train' })}>
           <b>Entraînement</b>

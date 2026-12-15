@@ -6,6 +6,7 @@ import { Notebook } from './screens/Notebook.tsx';
 import { Principles } from './screens/Principles.tsx';
 import { Settings } from './screens/Settings.tsx';
 import { Train } from './screens/Train.tsx';
+import { StoryScreen } from './story/StoryScreen.tsx';
 import { UpdateToast } from './components/UpdateToast.tsx';
 import { AppProvider, useApp } from './state.tsx';
 
@@ -14,6 +15,8 @@ function Router() {
   switch (screen.name) {
     case 'home':
       return <Home />;
+    case 'story':
+      return <StoryScreen />;
     case 'train':
       return <Train filter={screen.filter} />;
     case 'free':

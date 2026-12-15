@@ -1,7 +1,38 @@
 /** Le tapis : main du dealer en haut, main(s) du joueur en bas. */
 import { handTotal, isBlackjack, type Card } from '../../engine/cards.ts';
 import type { Rules } from '../../engine/rules.ts';
+import type { TableDesign } from '../../story/types.ts';
+import { shade } from '../story/Portrait.tsx';
+import type { CSSProperties } from 'react';
 import { CardSlot, PlayingCard } from './PlayingCard.tsx';
+
+/** Textes imprimés en arc sur le tapis, comme sur une vraie table. */
+function PrintedFelt({ design }: { design: TableDesign }) {
+  const id = `arc-${design.id}`;
+  return (
+    <svg className="felt-print" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <path id={`${id}-a`} d="M30 40 Q200 170 370 40" />
+        <path id={`${id}-b`} d="M60 80 Q200 190 340 80" />
+      </defs>
+      <text className="print-casino">
+        <textPath href={`#${id}-a`} startOffset="50%" textAnchor="middle">
+          {design.casino.toUpperCase()}
+        </textPath>
+      </text>
+      <text className="print-rule">
+        <textPath href={`#${id}-b`} startOffset="50%" textAnchor="middle">
+          {design.printed.toUpperCase()}
+        </textPath>
+      </text>
+      {design.limits && (
+        <text x="200" y="196" textAnchor="middle" className="print-limits">
+          {design.limits}
+        </text>
+      )}
+    </svg>
+  );
+}
 
 export interface HandView {
   cards: Card[];
@@ -26,7 +57,13 @@ export function TableView({
   hands,
   rules,
   fx = '',
+  design,
+  dealerLabel = 'Dealer',
 }: {
+  /** Look d'une table de l'histoire (couleur du tapis, textes imprimés). */
+  design?: TableDesign;
+  /** Nom affiché pour le croupier. */
+  dealerLabel?: string;
   /** Classe d'effet sur le tapis : 'shake' (erreur), 'glow' (bonne réponse / gain). */
   fx?: string;
   dealer: Card[];
@@ -40,14 +77,30 @@ export function TableView({
   const hidden = dealerHidden ?? 0;
   const visibleDealer = dealer.slice(0, dealer.length - hidden);
   return (
-    <div className={`felt ${fx}`}>
-      <div className="felt-rules">
-        {rules.holeCard ? 'Carte cachée' : 'Pas de carte cachée'} · BJ {rules.blackjackPays === 1.5 ? '3:2' : '6:5'} ·{' '}
-        {rules.dealerHitsSoft17 ? 'tire' : 'reste'} sur 17 souple
-      </div>
+    <div
+      className={`felt ${fx}${design ? ' designed' : ''}`}
+      style={
+        design
+          ? ({
+              '--felt-a': shade(design.felt, 0.18),
+              '--felt-b': design.felt,
+              '--felt-c': shade(design.felt, -0.25),
+              '--rail': design.rail ?? '#5a3a22',
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      {design ? (
+        <PrintedFelt design={design} />
+      ) : (
+        <div className="felt-rules">
+          {rules.holeCard ? 'Carte cachée' : 'Pas de carte cachée'} · BJ {rules.blackjackPays === 1.5 ? '3:2' : '6:5'} ·{' '}
+          {rules.dealerHitsSoft17 ? 'tire' : 'reste'} sur 17 souple
+        </div>
+      )}
       <div className="zone dealer-zone">
         <div className="zone-label">
-          Dealer{visibleDealer.length > 1 && hidden === 0 ? ` · ${totalLabel(dealer)}` : ''}
+          {dealerLabel}{visibleDealer.length > 1 && hidden === 0 ? ` · ${totalLabel(dealer)}` : ''}
         </div>
         <div className="cards">
           {dealer.map((c, i) => (

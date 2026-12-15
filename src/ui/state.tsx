@@ -10,6 +10,7 @@ import { loadProgress, saveProgress, todayKey, type Progress } from '../storage/
 
 export type Screen =
   | { name: 'home' }
+  | { name: 'story' }
   | { name: 'train'; filter?: TrainingFilter }
   | { name: 'free' }
   | { name: 'exam' }
