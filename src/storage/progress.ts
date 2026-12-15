@@ -24,6 +24,15 @@ export interface Stats {
   points: number;
   handsPlayed: number;
   bestExam: number | null;
+  /** Jour courant (AAAA-MM-JJ, heure locale) et nombre de décisions ce jour-là. */
+  day: string;
+  dayCount: number;
+  dayCorrect: number;
+}
+
+/** Date locale du jour, ex. « 2026-12-15 ». */
+export function todayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export interface Progress {
@@ -41,7 +50,7 @@ export function defaultProgress(): Progress {
   return {
     schema: SCHEMA,
     cards: {},
-    stats: { decisions: 0, correct: 0, points: 0, handsPlayed: 0, bestExam: null },
+    stats: { decisions: 0, correct: 0, points: 0, handsPlayed: 0, bestExam: null, day: todayKey(), dayCount: 0, dayCorrect: 0 },
     settings: { preset: 'fr', rules: DEFAULT_RULES, coachFreePlay: true, examSeconds: 10 },
     bankroll: START_BANKROLL,
   };
@@ -101,6 +110,9 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
       points: Math.max(local.stats.points, incoming.stats.points),
       handsPlayed: Math.max(local.stats.handsPlayed, incoming.stats.handsPlayed),
       bestExam: best(local.stats.bestExam, incoming.stats.bestExam),
+      day: local.stats.day,
+      dayCount: local.stats.dayCount,
+      dayCorrect: local.stats.dayCorrect,
     },
   };
 }

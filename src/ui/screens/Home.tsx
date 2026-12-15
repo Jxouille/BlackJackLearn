@@ -1,4 +1,5 @@
-import { masteryOf } from '../../learning/leitner.ts';
+import { isDueReview, masteryOf } from '../../learning/leitner.ts';
+import { todayKey } from '../../storage/progress.ts';
 import { allSituations } from '../../learning/situations.ts';
 import { presetOf, PRESETS } from '../../engine/rules.ts';
 import { useApp } from '../state.tsx';
@@ -7,12 +8,14 @@ export function Home() {
   const { go, progress, rules } = useApp();
   const all = allSituations(rules);
   const mastered = all.filter((s) => masteryOf(progress.cards[s.key]) === 'maitrise').length;
-  const due = all.filter((s) => {
-    const c = progress.cards[s.key];
-    return c && c.attempts > 0 && Date.now() >= c.due;
+  const now = Date.now();
+  const due = all.filter((s) => isDueReview(progress.cards[s.key], now)).length;
+  const learning = all.filter((s) => {
+    const m = masteryOf(progress.cards[s.key]);
+    return m === 'en-cours' || m === 'rechute';
   }).length;
   const preset = presetOf(rules);
-  const acc = progress.stats.decisions ? Math.round((progress.stats.correct / progress.stats.decisions) * 100) : null;
+  const today = progress.stats.day === todayKey() ? progress.stats.dayCount : 0;
 
   return (
     <div className="screen home">
@@ -31,12 +34,12 @@ export function Home() {
           <span>/ {all.length} maîtrisées</span>
         </div>
         <div>
-          <b>{due}</b>
-          <span>à revoir</span>
+          <b>{learning}</b>
+          <span>en cours</span>
         </div>
         <div>
-          <b>{acc === null ? '–' : `${acc} %`}</b>
-          <span>de justesse</span>
+          <b>{today}</b>
+          <span>révisions aujourd’hui</span>
         </div>
       </div>
 
@@ -47,7 +50,7 @@ export function Home() {
         </button>
         <button className="menu-item primary" onClick={() => go({ name: 'train' })}>
           <b>Entraînement</b>
-          <span>{due > 0 ? `${due} situation(s) à revoir` : 'Par famille ou mes erreurs'}</span>
+          <span>{due > 0 ? `${due} révision(s) programmée(s) à faire` : 'Par famille ou mes erreurs'}</span>
         </button>
         <button className="menu-item" onClick={() => go({ name: 'free' })}>
           <b>Table libre</b>

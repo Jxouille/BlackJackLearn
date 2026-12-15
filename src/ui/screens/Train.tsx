@@ -4,7 +4,7 @@
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { cryptoRng } from '../../engine/rng.ts';
-import { masteryOf } from '../../learning/leitner.ts';
+import { levelOf, masteryOf, MASTERY_BOX, whenLabel, type CardState } from '../../learning/leitner.ts';
 import { candidates, pickSituation, type TrainingFilter } from '../../learning/picker.ts';
 import { familiesFor } from '../../strategy/principles.ts';
 import { ActionBar, InsuranceBar } from '../components/ActionBar.tsx';
@@ -66,6 +66,28 @@ function FilterPicker({ onPick }: { onPick: (f: TrainingFilter) => void }) {
 
 type Phase = 'ask' | 'right' | 'wrong';
 
+/** Niveau de la case (0 à 4) après la réponse, et quand elle reviendra. */
+function CardProgress({ card, hinted, wrong }: { card?: CardState; hinted?: boolean; wrong?: boolean }) {
+  if (!card) return null;
+  const lvl = levelOf(card);
+  const dots = Array.from({ length: MASTERY_BOX }, (_, i) => (
+    <span key={i} className={`dot${i < lvl ? ' on' : ''}`} />
+  ));
+  let text: string;
+  if (lvl >= MASTERY_BOX) text = `Case maîtrisée ! Elle reviendra ${whenLabel(card.due, Date.now())}.`;
+  else if (wrong) text = 'Cette case repart au niveau 1 : elle va revenir vite.';
+  else if (hinted) text = 'Avec un indice, la case ne monte pas de niveau.';
+  else text = `Niveau ${lvl}/${MASTERY_BOX} · elle reviendra ${whenLabel(card.due, Date.now())}.`;
+  return (
+    <div className={`card-progress${wrong ? ' wrong' : ''}`}>
+      <span className="dots" aria-label={`niveau ${lvl} sur ${MASTERY_BOX}`}>
+        {dots}
+      </span>
+      <span>{text}</span>
+    </div>
+  );
+}
+
 function Drill({ filter }: { filter: TrainingFilter }) {
   const { rules, progress, recordDecision, go } = useApp();
   const rng = useRef(cryptoRng()).current;
@@ -110,7 +132,7 @@ function Drill({ filter }: { filter: TrainingFilter }) {
       setChosen(c);
       if (ok) {
         setPhase('right');
-        timer.current = window.setTimeout(goNext, hint > 0 ? 1600 : 900);
+        timer.current = window.setTimeout(goNext, hint > 0 ? 2000 : 1500);
       } else {
         setPhase('wrong');
       }
@@ -153,9 +175,9 @@ function Drill({ filter }: { filter: TrainingFilter }) {
         title={filter.kind === 'mistakes' ? 'Mes erreurs' : 'Entraînement'}
         onBack={() => go({ name: 'train' })}
         right={
-          <span className="score" title="Série de bonnes réponses / points">
+          <span className="score" title="Série de bonnes réponses / réponses de la séance">
             {session.streak > 1 ? `🔥${session.streak} · ` : ''}
-            {session.points} pts
+            {session.ok}/{session.n}
           </span>
         }
       />
@@ -171,8 +193,10 @@ function Drill({ filter }: { filter: TrainingFilter }) {
         {phase === 'right' && (
           <div className="feedback-ok" role="status">
             ✓ {hint > 0 ? `Juste (avec indice : +${POINTS[hint]} pts)` : 'Bien joué'}
+            <CardProgress card={progress.cards[q.sit.key]} hinted={hint > 0} />
           </div>
         )}
+        {phase === 'wrong' && <CardProgress card={progress.cards[q.sit.key]} wrong />}
         {phase === 'wrong' && chosen && (
           <CoachBubble chosen={chosen} correct={q.correct} explication={q.expl.explication} onWhy={() => setWhy(true)} onNext={goNext} />
         )}

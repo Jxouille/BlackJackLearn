@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Rules } from '../engine/rules.ts';
 import { review, type ReviewOutcome } from '../learning/leitner.ts';
 import type { TrainingFilter } from '../learning/picker.ts';
-import { loadProgress, saveProgress, type Progress } from '../storage/progress.ts';
+import { loadProgress, saveProgress, todayKey, type Progress } from '../storage/progress.ts';
 
 export type Screen =
   | { name: 'home' }
@@ -61,16 +61,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const recordDecision = useCallback(
     (key: string, outcome: ReviewOutcome, points: number) => {
-      update((p) => ({
-        ...p,
-        cards: { ...p.cards, [key]: review(p.cards[key], outcome, Date.now()) },
-        stats: {
-          ...p.stats,
-          decisions: p.stats.decisions + 1,
-          correct: p.stats.correct + (outcome === 'wrong' ? 0 : 1),
-          points: p.stats.points + points,
-        },
-      }));
+      update((p) => {
+        const ok = outcome === 'wrong' ? 0 : 1;
+        // Nouveau jour : le compteur « aujourd'hui » repart de zéro.
+        const today = todayKey();
+        const sameDay = p.stats.day === today;
+        return {
+          ...p,
+          cards: { ...p.cards, [key]: review(p.cards[key], outcome, Date.now()) },
+          stats: {
+            ...p.stats,
+            decisions: p.stats.decisions + 1,
+            correct: p.stats.correct + ok,
+            points: p.stats.points + points,
+            day: today,
+            dayCount: (sameDay ? p.stats.dayCount : 0) + 1,
+            dayCorrect: (sameDay ? p.stats.dayCorrect : 0) + ok,
+          },
+        };
+      });
     },
     [update],
   );

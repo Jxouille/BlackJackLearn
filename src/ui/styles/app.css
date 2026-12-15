@@ -1128,3 +1128,32 @@ summary {
     min-height: 240px;
   }
 }
+
+/* Niveau d'une case après une réponse */
+.card-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.card-progress.wrong {
+  color: var(--muted);
+}
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+.dot.on {
+  background: var(--gold);
+}

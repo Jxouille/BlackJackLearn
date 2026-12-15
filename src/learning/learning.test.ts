@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { masteryOf, review, MASTERY_BOX, isMistake } from './leitner.ts';
+import { masteryOf, review, MASTERY_BOX, isMistake, isDueReview, levelOf } from './leitner.ts';
 import { allSituations, cellAction, correctAction, rowOf, sampleValues } from './situations.ts';
 import { PRESETS } from '../engine/rules.ts';
 import { seededRng } from '../engine/rng.ts';
@@ -29,6 +29,15 @@ describe('Leitner', () => {
     c = review(c, 'wrong', t + 1);
     expect(masteryOf(c)).toBe('rechute');
     expect(isMistake(c)).toBe(true);
+  });
+
+  it('« à revoir » ne compte pas les cases qu’on vient de voir', () => {
+    const c = review(undefined, 'correct', 0); // niveau 1, due tout de suite
+    expect(isDueReview(c, 1)).toBe(false);
+    const c2 = review(c, 'correct', 1); // niveau 2, due dans 10 min
+    expect(isDueReview(c2, 2)).toBe(false);
+    expect(isDueReview(c2, 11 * MIN)).toBe(true);
+    expect(levelOf(c2)).toBe(2);
   });
 
   it('un indice ne fait ni monter ni descendre', () => {

@@ -121,8 +121,8 @@ export function Notebook() {
           </span>
         </div>
         <p className="muted small">
-          T = tirer, R = rester, D = doubler, S = séparer{rules.surrender === 'late' ? ', Ab = abandonner' : ''}. Une case se révèle quand tu as
-          répondu juste plusieurs fois, à des jours différents.
+          T = tirer, R = rester, D = doubler, S = séparer{rules.surrender === 'late' ? ', Ab = abandonner' : ''}. Chaque case a un niveau de 0 à 4. Une bonne réponse la fait monter, mais seulement si elle
+          était due : niveaux 1 et 2 le jour même, niveau 3 après 10 minutes, niveau 4 (maîtrisée) le lendemain. Elle se révèle alors.
         </p>
         <p className="muted small">Le carnet est propre au jeu de règles actif : changer de règles affiche un autre carnet.</p>
       </div>

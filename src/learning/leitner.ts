@@ -84,6 +84,30 @@ export function priority(c: CardState | undefined, now: number): number {
   return 0.3;
 }
 
+/** Niveau affiché au joueur : 0 à 4 (4 = maîtrisée). */
+export function levelOf(c: CardState | undefined): number {
+  return c ? Math.min(MASTERY_BOX, c.box) : 0;
+}
+
+/**
+ * Fiche réellement « à revoir » : déjà bien avancée (niveau 2+) et dont la date
+ * de révision est passée. Les fiches de niveau 0-1 reviennent de toute façon
+ * dans l'entraînement : on ne les compte pas, sinon le compteur gonfle pendant qu'on joue.
+ */
+export function isDueReview(c: CardState | undefined, now: number): boolean {
+  return !!c && c.attempts > 0 && c.box >= 2 && now >= c.due;
+}
+
+/** « dans 10 min », « demain », « dans 3 jours » */
+export function whenLabel(due: number, now: number): string {
+  const ms = due - now;
+  if (ms <= 60_000) return 'dans cette séance';
+  if (ms < 60 * MIN) return `dans ${Math.round(ms / MIN)} min`;
+  const days = Math.round(ms / DAY);
+  if (days <= 1) return 'demain';
+  return `dans ${days} jours`;
+}
+
 /** La dernière réponse était fausse, ou la fiche est retombée : « mes erreurs ». */
 export function isMistake(c: CardState | undefined): boolean {
   if (!c || c.attempts === 0) return false;
