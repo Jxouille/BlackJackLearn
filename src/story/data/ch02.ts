@@ -1,0 +1,207 @@
+/**
+ * Chapitre 2 — Laisse-le sauter
+ * Leçon : mains dures contre un croupier faible (2 à 6).
+ * Besoin narratif : scène 7, le Prince reste sur 13 contre un 6 et le croupier saute. Bastien n'arrête pas de tirer.
+ */
+import type { Chapter } from '../types.ts';
+
+export const CH02: Chapter = {
+  id: 2,
+  title: 'Laisse-le sauter',
+  lesson: 'Croupier faible : tes mains dures contre un 2 à 6',
+  teaser: 'Scène 7 : le Prince ne fait rien. Avec génie. Toi, tu n’arrives pas à ne rien faire.',
+  scenes: [
+    // ---------- Scène 1 : la scène 7 ----------
+    {
+      id: 'c02-s1',
+      title: 'Ne rien faire, avec génie',
+      nodes: [
+        { t: 'title', text: 'Chapitre 2', sub: 'Laisse-le sauter' },
+        { t: 'bg', loc: 'casino', time: 'jour', cut: 'iris' },
+        { t: 'place', text: 'Casino du Lac, salle de jour — 10 h 15' },
+        { t: 'cast', left: 'gaspard', right: 'moi' },
+        { t: 'say', who: 'gaspard', text: 'Scène 7 ! La plus belle du film. Écoute.', mood: 'content' },
+        { t: 'say', who: 'gaspard', text: '« Le Prince a 13. Le croupier montre un 6. Le Prince ne bouge pas. »', mood: 'content' },
+        { t: 'say', who: 'gaspard', text: '« Le croupier tire. Et il saute ! » Pof !', mood: 'rire', cam: 'gros-plan' },
+        { t: 'say', who: 'moi', text: 'Et le Prince fait quoi, concrètement ?' },
+        { t: 'say', who: 'gaspard', text: 'Rien ! Rien, avec génie !', mood: 'rire' },
+        { t: 'cam', move: 'zoom' },
+        { t: 'hand', table: 'lac', player: ['10♣', '3♠'], dealer: ['6♥'], caption: 'Scène 7. 13 contre un 6. Le Prince ne touche à rien.' },
+        { t: 'cinema', on: true },
+        { t: 'cast', left: 'lulu' },
+        { t: 'clap', scene: 7, take: 13 },
+        { t: 'say', who: 'lulu', text: 'Scène 7, prise 13. Je le dis pour le principe.', mood: 'triste' },
+        { t: 'say', who: 'narr', text: 'Depuis ce matin, tu tires. À chaque fois. Ta main part toute seule.' },
+        { t: 'hand', table: 'lac', player: ['10♣', '3♠', '9♦'], dealer: ['6♥'], caption: 'Tu as tiré. 22. Firmin n’a même pas eu besoin de jouer.' },
+        { t: 'cut', kind: 'sec' },
+        { t: 'cam', move: 'tremble' },
+        { t: 'cast', left: 'josiane' },
+        { t: 'say', who: 'josiane', text: 'Coupez. 13 contre un 6. Tu as tiré.', mood: 'fache', cam: 'gros-plan' },
+        { t: 'say', who: 'josiane', text: 'Il y a des enfants qui regardent.', mood: 'fache' },
+        { t: 'cast', left: 'helene' },
+        { t: 'say', who: 'helene', text: 'Treize prises. 14 820 euros. Je dis ça pour l’ambiance.', mood: 'content' },
+        { t: 'cinema', on: false },
+        { t: 'cast', left: 'kenzo' },
+        { t: 'say', who: 'narr', text: 'Clac. Un chewing-gum. Tu le reconnaîtrais entre mille, maintenant.' },
+        { t: 'say', who: 'kenzo', text: 'Moi, je suis à 97 % de réussite sur cette main. Facile.', mood: 'narquois' },
+        { t: 'say', who: 'kenzo', text: 'Tu tires comme si on te payait à la carte.', mood: 'rire' },
+        {
+          t: 'choice',
+          prompt: 'Kenzo mâche, ravi. Toute l’équipe regarde.',
+          options: [
+            {
+              text: '« Joue-la, toi, si c’est si facile. »',
+              set: ['ch2-defi'],
+              then: [
+                { t: 'say', who: 'moi', text: 'Vas-y. Assieds-toi. Joue-la, toi, si c’est si facile.', mood: 'fache' },
+                { t: 'say', who: 'kenzo', text: 'Pas maintenant. J’ai… un truc. J’ai pas dormi.', mood: 'inquiet' },
+                { t: 'say', who: 'narr', text: 'Il bâille. Des cernes jusqu’au menton. À 10 h du matin.' },
+              ],
+            },
+            {
+              text: '« Montre-moi. »',
+              rel: { kenzo: 1 },
+              set: ['ch2-kenzo-aide'],
+              then: [
+                { t: 'say', who: 'moi', text: 'D’accord. Montre-moi.', mood: 'neutre' },
+                { t: 'say', who: 'kenzo', text: '…Sérieux ? Personne me demande jamais ça.', mood: 'surpris' },
+                { t: 'say', who: 'kenzo', text: 'Regarde-le, lui. Pas tes cartes. C’est lui qui transpire.', mood: 'content' },
+                { t: 'say', who: 'firmin', text: 'Je ne transpire pas, jeune homme. Je travaille.', mood: 'narquois' },
+              ],
+            },
+            {
+              text: '(Ne rien dire.)',
+              set: ['ch2-silence'],
+              then: [
+                { t: 'say', who: 'narr', text: 'Tu ne dis rien. Tu le regardes. Longtemps.' },
+                { t: 'say', who: 'kenzo', text: 'Ok, le mime. Ça va, je rigolais.', mood: 'inquiet' },
+                { t: 'say', who: 'josiane', text: 'Bien. Garde ce silence pour la table.', mood: 'neutre' },
+              ],
+            },
+          ],
+        },
+        { t: 'cut', kind: 'volet' },
+      ],
+    },
+
+    // ---------- Scène 2 : la prise ----------
+    {
+      id: 'c02-s2',
+      title: 'Laisse-le sauter',
+      nodes: [
+        { t: 'bg', loc: 'table', time: 'jour', cut: 'volet' },
+        { t: 'place', text: 'Table de Firmin — 11 h 02' },
+        { t: 'cast', left: 'firmin', right: 'moi' },
+        { t: 'say', who: 'firmin', text: 'Respirez, monsieur. Le sabot ne s’envolera pas.', mood: 'neutre' },
+        { t: 'say', who: 'moi', text: 'C’est moi qui risque de m’envoler.', mood: 'inquiet' },
+        {
+          t: 'if',
+          flag: 'ch1-frime',
+          then: [
+            { t: 'cast', left: 'josiane' },
+            { t: 'say', who: 'josiane', text: 'Né avec un sabot dans la main, c’est ça ?', mood: 'narquois' },
+            { t: 'say', who: 'moi', text: 'Prématuré. Le sabot est arrivé en retard.', mood: 'triste' },
+          ],
+        },
+        { t: 'cast', left: 'gaspard' },
+        { t: 'say', who: 'gaspard', text: 'Cette fois, je veux sentir l’immobilité. La statue ! Le marbre !', mood: 'content' },
+        { t: 'cinema', on: true },
+        { t: 'cast', left: 'lulu' },
+        { t: 'clap', scene: 7, take: 14 },
+        { t: 'say', who: 'lulu', text: 'Scène 7, prise 14… J’ai la craie qui fatigue.', mood: 'triste' },
+        {
+          t: 'take',
+          table: 'lac',
+          families: ['faible-fort', 'douze'],
+          count: 10,
+          goal: 8,
+          scene: 7,
+          success: [
+            { t: 'cast', left: 'firmin', right: 'moi' },
+            { t: 'cam', move: 'zoom' },
+            { t: 'hand', table: 'lac', player: ['10♣', '3♠'], dealer: ['6♥', '10♦', '9♠'], caption: 'Tu restes. Firmin tire : 16… puis 25. La banque saute.' },
+            { t: 'wait', ms: 600 },
+            { t: 'say', who: 'firmin', text: 'La banque saute, monsieur. Elle n’avait besoin de personne pour ça.', mood: 'content' },
+            { t: 'cast', left: 'gaspard' },
+            { t: 'say', who: 'gaspard', text: 'C’EST DANS LA BOÎTE !', mood: 'rire', cam: 'tremble' },
+            { t: 'cast', left: 'josiane' },
+            { t: 'say', who: 'narr', text: 'Josiane ne dit rien. Elle tapote deux fois la table de l’index. Toc. Toc.' },
+            { t: 'cam', move: 'gros-plan', on: 'josiane' },
+            { t: 'mood', who: 'josiane', mood: 'content' },
+            { t: 'wait', ms: 500 },
+            { t: 'cast', left: 'lulu' },
+            { t: 'say', who: 'lulu', text: 'Hé. Elle a fait les deux tapes. Comme le Prince, page 4 du scénario.', mood: 'surpris' },
+            { t: 'cast', left: 'josiane' },
+            { t: 'say', who: 'josiane', text: 'Une vieille habitude de croupière. On passe à la suite.', mood: 'neutre' },
+            {
+              t: 'if',
+              flag: 'ch2-kenzo-aide',
+              then: [
+                { t: 'cast', right: 'kenzo' },
+                { t: 'say', who: 'kenzo', text: 'Tu vois ? Tu l’as regardé, lui. Pas tes cartes.', mood: 'content' },
+              ],
+            },
+          ],
+          fail: [
+            { t: 'cut', kind: 'sec' },
+            { t: 'cam', move: 'tremble' },
+            { t: 'say', who: 'josiane', text: 'Non.', mood: 'fache', cam: 'gros-plan' },
+            {
+              t: 'if',
+              flag: 'ch2-defi',
+              then: [{ t: 'say', who: 'kenzo', text: '97 %, je disais. Toi t’es à combien ? 12 ?', mood: 'narquois' }],
+              else: [{ t: 'say', who: 'lulu', text: 'Prise suivante… Je vais finir par dire « prise mille ».', mood: 'triste' }],
+            },
+          ],
+        },
+        { t: 'cinema', on: false },
+        { t: 'cut', kind: 'noir' },
+      ],
+    },
+
+    // ---------- Scène 3 : de ce côté-ci de la table ----------
+    {
+      id: 'c02-s3',
+      title: 'Pas de ce côté-ci',
+      nodes: [
+        { t: 'bg', loc: 'bar', time: 'jour', cut: 'noir' },
+        { t: 'place', text: 'Bar du Casino du Lac — 12 h 40, pause déjeuner' },
+        { t: 'cast', left: 'firmin', right: 'josiane' },
+        { t: 'say', who: 'narr', text: 'Tu cherches un café. Tu trouves une conversation. Tu restes derrière la plante verte.' },
+        { t: 'say', who: 'firmin', text: 'Josiane.', mood: 'neutre' },
+        { t: 'say', who: 'josiane', text: 'Firmin.', mood: 'neutre' },
+        { t: 'say', who: 'firmin', text: 'Tu tapes toujours deux fois sur le tapis. Comme avant.', mood: 'narquois' },
+        { t: 'say', who: 'josiane', text: 'Les vieilles habitudes ont la peau dure.', mood: 'inquiet' },
+        { t: 'cast', right: 'moi' },
+        { t: 'say', who: 'moi', text: 'Pardon. Je cherchais… le café. Vous vous connaissez ?', mood: 'inquiet' },
+        { t: 'say', who: 'firmin', text: 'On a distribué ensemble, à Deauville. Elle était la meilleure de la côte.', mood: 'content' },
+        { t: 'cast', right: 'josiane' },
+        { t: 'say', who: 'josiane', text: 'C’était il y a longtemps.', mood: 'neutre' },
+        {
+          t: 'if',
+          flag: 'ch1-frime',
+          then: [
+            { t: 'say', who: 'firmin', text: 'C’est le jeune homme qui savait « évidemment » jouer ?', mood: 'narquois' },
+            { t: 'say', who: 'josiane', text: 'Il savait. Hier. Aujourd’hui, il apprend.', mood: 'narquois' },
+          ],
+          else: [
+            { t: 'say', who: 'firmin', text: 'Et le jeune homme ? Il apprend ?', mood: 'neutre' },
+            { t: 'say', who: 'josiane', text: 'Il ne fait pas semblant. C’est rare, sur un plateau.', mood: 'content' },
+          ],
+        },
+        { t: 'say', who: 'firmin', text: 'Ça fait des années que je ne t’ai pas vue de ce côté-ci de la table.', mood: 'neutre' },
+        { t: 'say', who: 'josiane', text: 'Je ne m’assois plus, Firmin. Tu le sais.', mood: 'triste' },
+        { t: 'say', who: 'narr', text: 'Elle pose une pièce sur le comptoir et se lève. Firmin la retient d’un mot.' },
+        { t: 'cinema', on: true },
+        { t: 'say', who: 'firmin', text: 'La dernière fois que je t’ai vue ici, Josiane, c’était en 2009.', mood: 'neutre', cam: 'gros-plan' },
+        { t: 'wait', ms: 700 },
+        { t: 'cam', move: 'tremble' },
+        { t: 'say', who: 'firmin', text: 'Et tu n’étais pas croupière.', mood: 'narquois', cam: 'gros-plan' },
+        { t: 'mood', who: 'josiane', mood: 'surpris' },
+        { t: 'wait', ms: 900 },
+        { t: 'cinema', on: false },
+        { t: 'cut', kind: 'noir' },
+      ],
+    },
+  ],
+};

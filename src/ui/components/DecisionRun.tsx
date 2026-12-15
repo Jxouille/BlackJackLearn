@@ -129,7 +129,8 @@ export function DecisionRun({
   if (ctx.canSurrender) allowed.push('surrender');
 
   return (
-    <div className="decision-run">
+    // En développement seulement : la bonne réponse est exposée pour les tests automatisés.
+    <div className="decision-run" data-correct={import.meta.env.DEV ? q.correct : undefined}>
       <div className="run-strip" aria-label={`${results.filter(Boolean).length} justes sur ${results.length}`}>
         {Array.from({ length: count }, (_, i) => (
           <span key={i} className={`run-dot${i < results.length ? (results[i] ? ' ok' : ' ko') : i === results.length ? ' cur' : ''}`} />
@@ -139,12 +140,12 @@ export function DecisionRun({
         </span>
       </div>
       {mode === 'exam' && (
-        <div className="timer" key={results.length}>
+        <div className="timer" key={`timer-${results.length}`}>
           <span style={{ animationDuration: `${seconds}s` }} />
         </div>
       )}
       <TableView
-        key={results.length}
+        key={`table-${results.length}`}
         rules={rules}
         design={design}
         dealerLabel={dealerName}

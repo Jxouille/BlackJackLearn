@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cardFromValue, type Card, type CardValue, type Suit } from '../../engine/cards.ts';
-import type { Rules } from '../../engine/rules.ts';
+import { PRESETS, type Rules } from '../../engine/rules.ts';
 import { applyChoice, compileScene, settle, type DisplayNode, type Instr, type StoryVars } from '../../story/compile.ts';
 import { characterById, tableById } from '../../story/data/index.ts';
 import type { Camera, Chapter, CutKind, Expression, LocationId, TableDesign, TimeOfDay } from '../../story/types.ts';
@@ -115,6 +115,15 @@ export function StoryPlayer({
   const [overlay, setOverlay] = useState<{ kind: 'cut'; cut: CutKind; key: number } | { kind: 'clap'; label: string; key: number } | null>(null);
   const [result, setResult] = useState<{ ok: boolean; text: string; key: number } | null>(null);
   const keyRef = useRef(0);
+
+  // Pendant l'histoire, la page derrière ne doit pas défiler.
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
 
   // Applique les plans non bloquants jusqu'au prochain plan qui attend le joueur.
   useEffect(() => {
@@ -232,7 +241,7 @@ export function StoryPlayer({
       <div className="letterbox bottom" />
 
       {stage.place && (
-        <div className="place-tag" key={stage.place.key}>
+        <div className="place-tag" key={`place-${stage.place.key}`}>
           {stage.place.text}
         </div>
       )}
@@ -243,11 +252,11 @@ export function StoryPlayer({
       </button>
 
       {/* Réplique */}
-      {node?.t === 'say' && <DialogueBox key={`${pc}`} who={node.who} text={node.text} onDone={advance} />}
+      {node?.t === 'say' && <DialogueBox key={`dlg-${pc}`} who={node.who} text={node.text} onDone={advance} />}
 
       {/* Carton plein écran */}
       {node?.t === 'title' && (
-        <div className="title-card" onClick={advance} key={pc}>
+        <div className="title-card" onClick={advance} key={`title-${pc}`}>
           <h1>{node.text}</h1>
           {node.sub && <p>{node.sub}</p>}
           <span className="tap-hint">Touchez pour continuer</span>
@@ -256,7 +265,7 @@ export function StoryPlayer({
 
       {/* Main scénarisée en gros plan */}
       {node?.t === 'hand' && (
-        <HandShot key={pc} node={node} rules={rules} onDone={advance} />
+        <HandShot key={`hand-${pc}`} node={node} rules={rules} onDone={advance} />
       )}
 
       {/* Choix */}
@@ -296,15 +305,15 @@ export function StoryPlayer({
       )}
 
       {result && (
-        <div className={`take-result ${result.ok ? 'ok' : 'ko'}`} key={result.key}>
+        <div className={`take-result ${result.ok ? 'ok' : 'ko'}`} key={`res-${result.key}`}>
           {result.ok && <Burst trigger={result.key} big />}
           <span>{result.text}</span>
         </div>
       )}
 
       {/* Coupures et clap */}
-      {overlay?.kind === 'cut' && <div className={`cut cut-${overlay.cut}`} key={overlay.key} />}
-      {overlay?.kind === 'clap' && <Clap key={overlay.key} label={overlay.label} />}
+      {overlay?.kind === 'cut' && <div className={`cut cut-${overlay.cut}`} key={`cut-${overlay.key}`} />}
+      {overlay?.kind === 'clap' && <Clap key={`clap-${overlay.key}`} label={overlay.label} />}
     </div>
   );
 }
@@ -329,7 +338,7 @@ function DialogueBox({ who, text, onDone }: { who: string; text: string; onDone:
     return () => window.clearTimeout(t);
   }, [n, done, text.length]);
   const ch = characterById(who);
-  const name = who === 'moi' ? 'Toi' : who === 'narr' ? null : (ch?.name ?? who);
+  const name = who === 'narr' ? null : (ch?.name ?? (who === 'moi' ? 'Toi' : who));
   return (
     <div
       className={`dialogue ${who === 'narr' ? 'narr' : who === 'moi' ? 'me' : ''}`}
@@ -367,8 +376,13 @@ function Clap({ label }: { label: string }) {
   );
 }
 
-function tableRules(base: Rules, t?: TableDesign): Rules {
-  return t?.rules ? { ...base, ...t.rules } : base;
+/**
+ * Règles d'une table de l'histoire. L'histoire se passe en France : on part
+ * toujours des règles françaises (quel que soit le réglage de la table libre),
+ * puis on applique les particularités de la table (6:5, mélangeur…).
+ */
+function tableRules(_base: Rules, t?: TableDesign): Rules {
+  return { ...PRESETS.fr.rules, ...t?.rules };
 }
 
 function HandShot({ node, rules, onDone }: { node: Extract<DisplayNode, { t: 'hand' }>; rules: Rules; onDone: () => void }) {
@@ -413,8 +427,9 @@ function TrialView({
     const id = window.setTimeout(() => setClapped(true), 1400);
     return () => window.clearTimeout(id);
   }, []);
-  const sceneLabel = 'scene' in node && node.scene !== undefined ? node.scene : kind === 'exam' ? 'ESSAIS' : '?';
-  if (!clapped) return <Clap label={kind === 'exam' ? `ESSAIS CAMÉRA — PRISE ${takeNo}` : `SCÈNE ${sceneLabel} — PRISE ${takeNo}`} />;
+  const sceneNo = 'scene' in node ? node.scene : undefined;
+  const label = kind === 'exam' ? `ESSAIS CAMÉRA — PRISE ${takeNo}` : sceneNo !== undefined ? `SCÈNE ${sceneNo} — PRISE ${takeNo}` : `RÉPÉTITION — PRISE ${takeNo}`;
+  if (!clapped) return <Clap label={label} />;
   return (
     <div className="trial">
       <div className="trial-head">
@@ -450,6 +465,7 @@ function PickView({ node, rules, onDone }: { node: Extract<Instr, { op: 'pick' }
             <button
               key={i}
               className={`pick-item${chosen === i ? (o.good ? ' good' : ' bad') : ''}`}
+              data-good={import.meta.env.DEV ? String(o.good) : undefined}
               disabled={chosen !== null}
               onClick={() => setChosen(i)}
               style={{ animationDelay: `${i * 80}ms` }}

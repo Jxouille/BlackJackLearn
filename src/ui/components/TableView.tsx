@@ -9,18 +9,22 @@ import { CardSlot, PlayingCard } from './PlayingCard.tsx';
 /** Textes imprimés en arc sur le tapis, comme sur une vraie table. */
 function PrintedFelt({ design }: { design: TableDesign }) {
   const id = `arc-${design.id}`;
+  // La taille du texte s'adapte à sa longueur pour tenir sur l'arc.
+  // (longueur de l'arc ÷ nb de caractères, moins l'espacement, ÷ largeur moyenne d'une lettre)
+  const casinoSize = Math.min(22, (400 / design.casino.length - 4) / 0.72);
+  const ruleSize = Math.min(13, (330 / design.printed.length - 2.5) / 0.74);
   return (
     <svg className="felt-print" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
         <path id={`${id}-a`} d="M30 40 Q200 170 370 40" />
         <path id={`${id}-b`} d="M60 80 Q200 190 340 80" />
       </defs>
-      <text className="print-casino">
+      <text className="print-casino" style={{ fontSize: casinoSize }}>
         <textPath href={`#${id}-a`} startOffset="50%" textAnchor="middle">
           {design.casino.toUpperCase()}
         </textPath>
       </text>
-      <text className="print-rule">
+      <text className="print-rule" style={{ fontSize: ruleSize }}>
         <textPath href={`#${id}-b`} startOffset="50%" textAnchor="middle">
           {design.printed.toUpperCase()}
         </textPath>

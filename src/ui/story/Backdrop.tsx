@@ -54,6 +54,10 @@ function Scene({ loc, night }: { loc: LocationId; night: boolean }) {
       return <Projection />;
     case 'bureau':
       return <Bureau night={night} />;
+    case 'salon':
+      return <Salon />;
+    case 'surveillance':
+      return <Surveillance />;
   }
 }
 
@@ -340,6 +344,73 @@ function Projection() {
           ))}
         </g>
       ))}
+    </g>
+  );
+}
+
+function Salon() {
+  return (
+    <g>
+      <rect width="400" height="700" fill="#14101e" />
+      {/* Boiseries sombres et dorures */}
+      {[0, 80, 160, 240, 320].map((x) => (
+        <g key={x}>
+          <rect x={x + 6} y="90" width="68" height="360" fill="#1e1830" />
+          <rect x={x + 12} y="98" width="56" height="344" fill="none" stroke="#c9a24a" strokeOpacity="0.45" strokeWidth="1.5" />
+        </g>
+      ))}
+      {/* Grand lustre */}
+      <Chandelier x={200} y={80} s={1.4} />
+      {/* Tableau encadré */}
+      <rect x="140" y="170" width="120" height="90" fill="#2a2140" stroke="#c9a24a" strokeWidth="5" />
+      <path d="M150 250 Q180 200 210 230 T250 210 L250 250 Z" fill="#3a5a6a" />
+      {/* Cordon de velours */}
+      {[60, 340].map((x) => (
+        <g key={x}>
+          <rect x={x - 4} y="430" width="8" height="70" fill="#c9a24a" />
+          <circle cx={x} cy="428" r="8" fill="#e3b955" />
+        </g>
+      ))}
+      <path d="M64 440 Q200 500 336 440" stroke="#7a1f2b" strokeWidth="9" fill="none" />
+      {/* Tapis épais */}
+      <rect y="470" width="400" height="230" fill="#3a1424" />
+      <rect x="20" y="500" width="360" height="190" fill="none" stroke="#c9a24a" strokeOpacity="0.35" strokeWidth="3" />
+    </g>
+  );
+}
+
+function Surveillance() {
+  const screens = Array.from({ length: 12 }, (_, i) => i);
+  return (
+    <g>
+      <rect width="400" height="700" fill="#05080c" />
+      {/* Mur d'écrans */}
+      {screens.map((i) => {
+        const x = 14 + (i % 4) * 94;
+        const y = 70 + Math.floor(i / 4) * 92;
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width="86" height="80" fill="#0e1a14" stroke="#2a3a34" strokeWidth="3" />
+            {/* Vue plongeante d'une table */}
+            <ellipse cx={x + 43} cy={y + 64} rx="34" ry="22" fill="#1d5a40" opacity="0.8" />
+            <rect x={x + 30} y={y + 50} width="8" height="11" fill="#e8e8e8" opacity="0.7" />
+            <rect x={x + 42} y={y + 52} width="8" height="11" fill="#e8e8e8" opacity="0.7" />
+            <rect x={x} y={y} width="86" height="80" fill="#5affb0" opacity="0.06" className={`screen-flicker`} />
+            <text x={x + 4} y={y + 11} fontSize="8" fill="#5affb0" fontFamily="monospace">
+              CAM {String(i + 1).padStart(2, '0')}
+            </text>
+            {i % 5 === 2 && <circle cx={x + 78} cy={y + 8} r="3" fill="#ff3b3b" className="blink b0" />}
+          </g>
+        );
+      })}
+      {/* Pupitre */}
+      <path d="M0 470 L400 440 L400 700 L0 700 Z" fill="#11161c" />
+      <path d="M0 470 L400 440" stroke="#2a3440" strokeWidth="4" />
+      {[60, 140, 220, 300].map((x, i) => (
+        <circle key={x} cx={x} cy={480 - i * 7} r="4" fill={['#ff3b3b', '#5affb0', '#ffd27a', '#5ad1ff'][i]} className={`blink b${i % 3}`} />
+      ))}
+      {/* Lueur verte des écrans */}
+      <rect width="400" height="700" fill="#5affb0" opacity="0.04" />
     </g>
   );
 }

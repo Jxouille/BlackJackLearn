@@ -78,6 +78,8 @@ export type LocationId =
   | 'parking'
   | 'projection'
   | 'bureau'
+  | 'salon' // salon privé de grand casino
+  | 'surveillance' // salle de surveillance, mur d'écrans
   | 'noir';
 
 export type TimeOfDay = 'jour' | 'nuit';
@@ -109,7 +111,8 @@ export type CardSpec = string;
 export type Camera = 'large' | 'gros-plan' | 'travelling' | 'zoom' | 'tremble';
 export type CutKind = 'sec' | 'noir' | 'volet' | 'iris' | 'blanc';
 
-export type Who = string; // id de personnage, 'moi' (le joueur) ou 'narr' (narration)
+/** id de personnage ; 'moi' = le héros (personnage fixe défini avec l'id 'moi') ; 'narr' = narration. */
+export type Who = string;
 
 export type Node =
   /** Carton plein écran (titre de chapitre, texte de générique). */
