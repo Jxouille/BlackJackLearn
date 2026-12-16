@@ -58,7 +58,7 @@ Ses répliques : `{ t: 'say', who: 'moi', text: '…' }`. Il peut apparaître à
 { t: 'cam', move: 'tremble' }                                        // large, gros-plan, travelling, zoom, tremble, arret
 { t: 'cut', kind: 'volet' }                                          // sec, noir, volet, iris, blanc
 { t: 'cinema', on: true }                                            // bandes noires
-{ t: 'hand', table: 'vichy', player: ['10♠', '6♥'], dealer: ['10♦'], caption: '…' }
+{ t: 'hand', table: 'vichy', player: ['10♠', '6♥'], dealer: ['10♦'], caption: '…' }   // croupier: 'moi' | null (« Banque ») pour changer qui tient la banque
 { t: 'wait', ms: 800 }
 { t: 'set', flag: 'kenzo-confie' }
 { t: 'if', flag: 'kenzo-confie', then: [ … ], else: [ … ] }
@@ -140,3 +140,8 @@ Toutes les tables de l'histoire jouent en règles françaises (6 jeux, pas de ca
 `ch4-franc` / `ch4-frime` / `ch4-role` · `ch5-pret` (tu as prêté 200 € à Kenzo) / `ch5-refus` / `ch5-pourquoi` ·
 `ch6-josiane` / `ch6-gaspard` / `ch6-lulu` · `ch7-obeir` / `ch7-refus` / `ch7-negocie` · `ch8-public` / `ch8-prive` ·
 `ch9-denonce` / `ch9-tait` / `ch9-face`. Relations : `josiane`, `gaspard`, `kenzo`, `samia`, `helene` (via `rel`).
+
+### Drapeaux posés dans les chapitres 10 à 15
+`ch10-dit` / `ch10-secret` · `ch11-public` / `ch11-prive` / `ch11-attendre` · `ch12-pret` / `ch12-jis` / `ch12-gaspard` ·
+`ch13-direct` / `ch13-attendre` / `ch13-gaspard` · `ch14-colere` / `ch14-pourquoi` / `ch14-humour` ·
+`ch15-demasque` / `ch15-chance` / `ch15-gaspard`.

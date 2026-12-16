@@ -393,7 +393,8 @@ function HandShot({ node, rules, onDone }: { node: Extract<DisplayNode, { t: 'ha
   const dealer = node.dealer.map(parseCard);
   const hidden = dealer.filter((c) => c === null).length;
   const dealerCards = dealer.map((c) => c ?? { rank: '2', suit: 'S' } as Card);
-  const dealerName = t?.dealer ? characterById(t.dealer)?.name : undefined;
+  const who = node.croupier === undefined ? t?.dealer : node.croupier;
+  const dealerName = who === null ? 'Banque' : who === 'moi' ? 'Toi' : who ? characterById(who)?.name : undefined;
   return (
     <div className="hand-shot" onClick={onDone}>
       <TableView

@@ -121,11 +121,11 @@ export function TableView({
                 <PlayingCard key={i} card={c} index={i} />
               ))}
             </div>
-            <div className="zone-label">
+            {(h.cards.length > 0 || h.label || h.result) && <div className="zone-label">
               {h.label ? `${h.label} · ` : ''}
               {totalLabel(h.cards)}
               {h.result && <span className={`result ${h.resultKind ?? ''}`}> {h.result}</span>}
-            </div>
+            </div>}
           </div>
         ))}
       </div>

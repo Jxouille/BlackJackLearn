@@ -122,7 +122,7 @@ export type Node =
   /** Bandeau lieu + heure en bas d'écran (« Vichy — 23 h 12 »). */
   | { t: 'place'; text: string }
   /** Clap de cinéma : « SCÈNE 12 — PRISE 3 ». */
-  | { t: 'clap'; scene: string | number; take?: number }
+  | { t: 'clap'; scene: string | number; take?: number | string }
   /** Changement de décor (avec une coupure optionnelle). */
   | { t: 'bg'; loc: LocationId; time?: TimeOfDay; cut?: CutKind }
   /** Qui est à l'écran (gauche / droite). null = personne. */
@@ -138,7 +138,15 @@ export type Node =
   /** Bandes noires cinéma on/off. */
   | { t: 'cinema'; on: boolean }
   /** Main scénarisée montrée en gros plan sur une table. */
-  | { t: 'hand'; table: string; player: CardSpec[]; dealer: CardSpec[]; caption?: string }
+  | {
+      t: 'hand';
+      table: string;
+      player: CardSpec[];
+      dealer: CardSpec[];
+      caption?: string;
+      /** Qui tient la banque dans ce plan (id de personnage) ; null = « Banque » sans nom. Défaut : le croupier de la table. */
+      croupier?: string | null;
+    }
   /** Prise jouable : N décisions de blackjack ; si l'objectif est raté, on rejoue `fail` puis la prise. */
   | {
       t: 'take';

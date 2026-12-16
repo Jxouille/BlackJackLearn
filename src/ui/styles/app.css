@@ -2899,7 +2899,7 @@ td.ko {
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
-  padding: calc(14% + var(--safe-top)) 18px 0 0;
+  padding: calc(9vh + 22px + var(--safe-top)) 18px 0 0;
   font: 700 0.8rem/1 ui-monospace, Menlo, monospace;
   letter-spacing: 0.12em;
   color: #fff6d8;
@@ -2972,4 +2972,18 @@ td.ko {
 .choice-btn.bad {
   border-color: var(--red);
   background: rgba(224, 90, 79, 0.25);
+}
+
+.trial-head {
+  gap: 10px;
+}
+.trial-head > span {
+  white-space: nowrap;
+}
+.trial-head > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
 }

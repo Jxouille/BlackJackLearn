@@ -59,6 +59,7 @@ export function validateStory(data: StoryData): string[] {
           break;
         case 'hand':
           if (!tables.has(n.table)) errors.push(`${where} : table inconnue « ${n.table} »`);
+          who(where, n.croupier);
           for (const c of [...n.player, ...n.dealer]) if (c !== '?' && !CARD.test(c)) errors.push(`${where} : carte invalide « ${c} »`);
           break;
         case 'take':

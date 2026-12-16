@@ -16,9 +16,15 @@ import { CH06 } from './ch06.ts';
 import { CH07 } from './ch07.ts';
 import { CH08 } from './ch08.ts';
 import { CH09 } from './ch09.ts';
+import { CH10 } from './ch10.ts';
+import { CH11 } from './ch11.ts';
+import { CH12 } from './ch12.ts';
+import { CH13 } from './ch13.ts';
+import { CH14 } from './ch14.ts';
+import { CH15 } from './ch15.ts';
 
 // Chapitres écrits (ajoutés au fur et à mesure).
-const CHAPTERS: Chapter[] = [CH01, CH02, CH03, CH04, CH05, CH06, CH07, CH08, CH09];
+const CHAPTERS: Chapter[] = [CH01, CH02, CH03, CH04, CH05, CH06, CH07, CH08, CH09, CH10, CH11, CH12, CH13, CH14, CH15];
 
 /** Toutes les données (pour les tests). */
 export const FULL_STORY: StoryData = { characters: CHARACTERS, tables: TABLES, chapters: CHAPTERS };

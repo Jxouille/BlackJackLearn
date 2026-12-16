@@ -6,7 +6,7 @@ Web app (PWA) pour apprendre le blackjack **par la logique** : la stratégie de 
 > La stratégie de base ne fait pas gagner : elle réduit l’avantage de la maison au minimum (environ 0,5 %).
 > L’app le dit, et explique ce qui annule tout avantage (blackjack payé 6:5, machines à mélange continu…).
 
-## Ce que contient la V1
+## Ce que contient l’app
 
 - **Entraînement** : une situation, tu joues, le coach réagit ensuite. Par famille de principes, « révision du jour » ou « mes erreurs ».
 - **Coach** : explication en langage naturel quand tu te trompes, bouton **Pourquoi ?** (gain moyen de chaque action, calculé exactement, chance de bust du dealer, coût de l’erreur sur 1 000 mains), **indices en 3 niveaux**.
@@ -14,6 +14,9 @@ Web app (PWA) pour apprendre le blackjack **par la logique** : la stratégie de 
 - **Table libre** : vraies mains avec sabot, bankroll fictive, coach activable.
 - **Examen** : 20 décisions, chronométrées, sans aide.
 - **Règles** : préréglage « Casino français » (pas de carte cachée, toutes mises perdues sur blackjack du dealer, double sur 9-10-11), Las Vegas S17/H17, ou personnalisées.
+- **🎬 Histoire** : « Silence, on compte ! », 15 chapitres de film dont tu es le héros ; chaque prise est une vraie série de décisions.
+- **🧮 Comptage** (niveau avancé) : valeurs Hi-Lo, running count, true count (avec le bac de défausse), mises selon le compte, écarts de stratégie, table de comptage complète.
+- **Bankroll et risque de ruine** : ce que le comptage rapporte vraiment (souvent très peu), selon la table, la rampe de mise, la bankroll et la durée.
 - **Sauvegarde** automatique sur l’appareil + **export / import** d’un fichier (l’import fusionne : idéal pour passer de l’iPhone au PC).
 
 ## Développement
@@ -36,6 +39,8 @@ src/
   engine/      moteur pur (sans React) : cartes, sabot, déroulé d'une main ENHC / carte cachée, paiements
   strategy/    tableaux de référence, choix de la stratégie, familles de principes, explications du coach
   sim/         calcul exact des EV (+ Web Worker), simulateur Monte-Carlo
+  counting/    Hi-Lo, true count, rampes de mise, statistiques par true count (figées)
+  story/       format, compilation et données de l'histoire (chapitres)
   learning/    situations (cases du carnet), répétition espacée Leitner, choix des questions
   storage/     progression (IndexedDB), export / import / fusion
   ui/          écrans et composants React
@@ -49,6 +54,10 @@ scripts/gen-icons.mjs   génère les icônes PNG (npm run icons)
 - `src/strategy/strategy.test.ts` vérifie les cases sensibles (12 contre 2/3/4, 11 contre 10/As, A-7 contre 9/10, 8-8 contre As, 16 contre 10…).
 - `npm run audit:strategy` compare **toutes** les cases : 0 désaccord sur les trois tableaux.
 - `src/sim/sim.test.ts` vérifie que le Monte-Carlo (indépendant) confirme le calcul exact.
+- **Écarts de stratégie** (`src/strategy/deviations.ts`) : recalculés pour les règles françaises avec le calculateur exact.
+  La même méthode retrouve les 18 indices américains publiés à ±1 près (`PRINT=1 npx vitest run src/strategy/deviations.test.ts`).
+- **Comptage** : les statistiques par true count viennent de 6 millions de mains simulées par type de table
+  (`GEN=1 npx vitest run src/counting/tcStats.gen.test.ts` pour les régénérer) ; un test les compare à une nouvelle simulation.
 
 ---
 
