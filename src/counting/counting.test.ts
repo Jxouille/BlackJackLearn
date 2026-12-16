@@ -5,6 +5,7 @@ import { freshDeck } from '../engine/cards.ts';
 import { PRESETS } from '../engine/rules.ts';
 import { seededRng } from '../engine/rng.ts';
 import { riskOfRuin, simulateCounting } from '../sim/countSim.ts';
+import { combine, horizon, TC_STATS } from './tcStats.ts';
 
 const PRINT = process.env.PRINT === '1';
 
@@ -85,5 +86,27 @@ describe('simulation du compteur (règles françaises)', () => {
     const big = riskOfRuin(res.results, 800, 5000, 300, seededRng(3));
     expect(big.ruin).toBeLessThanOrEqual(small.ruin);
     expect(small.ruin).toBeGreaterThan(0);
+  });
+});
+
+describe('statistiques figées par true count', () => {
+  it('concordent avec une nouvelle simulation (rampe 1-8, règles françaises)', () => {
+    const frozen = combine(TC_STATS.bonne!, rampById('1-8'));
+    const fresh = simulateCounting(PRESETS.fr.rules, { hands: 300_000, ramp: rampById('1-8'), deviations: true, rng: seededRng(77) });
+    const se = fresh.sd / Math.sqrt(fresh.hands);
+    expect(Math.abs(fresh.mean - frozen.mean)).toBeLessThan(4 * se);
+    expect(fresh.avgBet).toBeCloseTo(frozen.avgBet, 1);
+  }, 120_000);
+
+  it('cohérence : CSM = mise plate, 6:5 bien pire, moins de ruine avec plus de bankroll', () => {
+    const csm = combine(TC_STATS.csm!, rampById('1-12'));
+    expect(csm.avgBet).toBe(1);
+    expect(csm.edge).toBeLessThan(0);
+    expect(combine(TC_STATS['65']!, rampById('1-8')).edge).toBeLessThan(-0.01);
+    const good = combine(TC_STATS.bonne!, rampById('1-12'));
+    const a = horizon(good, 6000, 50);
+    const b = horizon(good, 6000, 500);
+    expect(b.pRuin).toBeLessThan(a.pRuin);
+    expect(a.pLoss).toBeGreaterThan(0.2);
   });
 });

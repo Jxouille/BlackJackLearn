@@ -6,6 +6,8 @@ import { Notebook } from './screens/Notebook.tsx';
 import { Principles } from './screens/Principles.tsx';
 import { Settings } from './screens/Settings.tsx';
 import { Train } from './screens/Train.tsx';
+import { Counting } from './screens/Counting.tsx';
+import { Bankroll } from './screens/Bankroll.tsx';
 import { StoryScreen } from './story/StoryScreen.tsx';
 import { UpdateToast } from './components/UpdateToast.tsx';
 import { AppProvider, useApp } from './state.tsx';
@@ -31,6 +33,10 @@ function Router() {
       return <About />;
     case 'settings':
       return <Settings />;
+    case 'counting':
+      return <Counting />;
+    case 'bankroll':
+      return <Bankroll />;
   }
 }
 

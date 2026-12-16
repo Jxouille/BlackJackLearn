@@ -51,7 +51,7 @@ export function Home() {
       </div>
 
       <nav className="menu">
-        <button className="menu-item story" onClick={() => go({ name: 'story' })}>
+        <button className="menu-item film" onClick={() => go({ name: 'story' })}>
           <b>🎬 Histoire</b>
           <span>
             {progress.story.current
@@ -72,6 +72,10 @@ export function Home() {
         <button className="menu-item" onClick={() => go({ name: 'exam' })}>
           <b>Examen</b>
           <span>{progress.stats.bestExam !== null ? `Meilleur : ${Math.round(progress.stats.bestExam * 100)} %` : 'Sans aide, chronométré'}</span>
+        </button>
+        <button className="menu-item count" onClick={() => go({ name: 'counting' })}>
+          <b>🧮 Comptage</b>
+          <span>Niveau avancé : Hi-Lo, true count, mises, écarts</span>
         </button>
         <button className="menu-item" onClick={() => go({ name: 'notebook' })}>
           <b>Mon carnet</b>

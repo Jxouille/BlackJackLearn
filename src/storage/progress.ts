@@ -54,6 +54,20 @@ export function defaultStory(): StoryProgress {
   return { current: null, done: [], seen: [], flags: [], rel: {}, takes: {} };
 }
 
+/** Comptage : meilleurs scores par exercice et réglages. */
+export interface CountingProgress {
+  /** Meilleur score (0..1) par exercice. */
+  best: Record<string, number>;
+  /** Vitesse du défilé de cartes (ms par carte). */
+  speedMs: number;
+  /** Rampe de mise choisie. */
+  ramp: string;
+}
+
+export function defaultCounting(): CountingProgress {
+  return { best: {}, speedMs: 900, ramp: '1-8' };
+}
+
 export interface Progress {
   schema: number;
   cards: Record<string, CardState>;
@@ -62,6 +76,7 @@ export interface Progress {
   /** Bankroll virtuelle de la table libre (en euros fictifs). */
   bankroll: number;
   story: StoryProgress;
+  counting: CountingProgress;
 }
 
 export const START_BANKROLL = 1000;
@@ -74,6 +89,7 @@ export function defaultProgress(): Progress {
     settings: { preset: 'fr', rules: DEFAULT_RULES, coachFreePlay: true, examSeconds: 10 },
     bankroll: START_BANKROLL,
     story: defaultStory(),
+    counting: defaultCounting(),
   };
 }
 
@@ -87,6 +103,7 @@ function normalize(p: Partial<Progress>): Progress {
     settings: { ...d.settings, ...p.settings, rules: { ...d.settings.rules, ...p.settings?.rules } },
     bankroll: typeof p.bankroll === 'number' ? p.bankroll : d.bankroll,
     story: { ...defaultStory(), ...p.story },
+    counting: { ...defaultCounting(), ...p.counting, best: { ...p.counting?.best } },
   };
 }
 
@@ -133,9 +150,12 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
     seen: [...new Set([...ls.seen, ...is.seen])],
     flags: [...new Set([...ls.flags, ...is.flags])],
   };
+  const bestCount = { ...local.counting.best };
+  for (const [k, v] of Object.entries(incoming.counting.best)) bestCount[k] = Math.max(bestCount[k] ?? 0, v);
   return {
     ...local,
     story,
+    counting: { ...local.counting, best: bestCount },
     cards,
     stats: {
       decisions: Math.max(local.stats.decisions, incoming.stats.decisions),

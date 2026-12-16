@@ -3,13 +3,14 @@
  * Décor, personnages, bulles de dialogue (texte qui s'écrit), caméra,
  * coupures, clap, cartons, prises jouables, choix, mini-jeux.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cardFromValue, type Card, type CardValue, type Suit } from '../../engine/cards.ts';
 import { PRESETS, type Rules } from '../../engine/rules.ts';
-import { applyChoice, compileScene, settle, type DisplayNode, type Instr, type StoryVars } from '../../story/compile.ts';
+import { applyChoice, compileScene, isTrial, settle, type DisplayNode, type Instr, type StoryVars } from '../../story/compile.ts';
 import { characterById, tableById } from '../../story/data/index.ts';
 import type { Camera, Chapter, CutKind, Expression, LocationId, TableDesign, TimeOfDay } from '../../story/types.ts';
 import { DecisionRun } from '../components/DecisionRun.tsx';
+import { BetDrill, ChatterDrill, DeviationDrill, RunningDrill, TrueDrill } from '../counting/drills.tsx';
 import { useKeys } from '../components/common.tsx';
 import { Burst } from '../components/fx.tsx';
 import { TableView } from '../components/TableView.tsx';
@@ -193,7 +194,7 @@ export function StoryPlayer({
   // Clé de l'épreuve (pour compter les prises : « PRISE 3 »).
   const trialKey = `${chapter.id}:${scene?.id}:${pc}`;
   const finishTrial = (ok: boolean, text: string) => {
-    if (!ins || (ins.op !== 'take' && ins.op !== 'pick' && ins.op !== 'exam')) return;
+    if (!isTrial(ins)) return;
     if (!ok) update((p) => ({ ...p, story: { ...p.story, takes: { ...p.story.takes, [trialKey]: (p.story.takes[trialKey] ?? 1) + 1 } } }));
     setResult({ ok, text, key: ++keyRef.current });
     const to = ok ? ins.successTo : ins.failTo;
@@ -205,7 +206,7 @@ export function StoryPlayer({
 
   // En relecture, les épreuves sont considérées réussies.
   useEffect(() => {
-    if (replay && ins && (ins.op === 'take' || ins.op === 'pick' || ins.op === 'exam')) setPc(settle(instrs, ins.successTo, vars));
+    if (replay && isTrial(ins)) setPc(settle(instrs, ins.successTo, vars));
   }, [replay, ins, instrs, vars]);
 
   const keys = useMemo(() => ({ enter: () => node && advance(), ' ': () => node && advance() }), [node, advance]);
@@ -290,15 +291,17 @@ export function StoryPlayer({
       )}
 
       {/* Prise jouable / épreuve */}
-      {!replay && ins && (ins.op === 'take' || ins.op === 'exam') && !result && (
+      {!replay && ins && (ins.op === 'take' || ins.op === 'exam' || ins.op === 'drill') && !result && (
         <TrialView
           key={`${trialKey}-${takeNo}`}
-          kind={ins.op}
-          node={ins.node}
+          trial={ins}
           takeNo={takeNo}
           rules={rules}
           onDone={(ok) => finishTrial(ok, ok ? 'C’est dans la boîte !' : 'COUPEZ !')}
         />
+      )}
+      {!replay && ins?.op === 'quiz' && !result && (
+        <QuizView key={`${trialKey}-${takeNo}`} node={ins.node} onDone={(ok) => finishTrial(ok, ok ? 'Oui.' : 'Non…')} />
       )}
       {!replay && ins?.op === 'pick' && !result && (
         <PickView key={`${trialKey}-${takeNo}`} node={ins.node} rules={rules} onDone={(ok) => finishTrial(ok, ok ? 'Bon choix !' : 'Mauvaise table…')} />
@@ -408,46 +411,104 @@ function HandShot({ node, rules, onDone }: { node: Extract<DisplayNode, { t: 'ha
   );
 }
 
-function TrialView({
-  kind,
-  node,
-  takeNo,
-  rules,
-  onDone,
-}: {
-  kind: 'take' | 'exam';
-  node: Extract<Instr, { op: 'take' }>['node'] | Extract<Instr, { op: 'exam' }>['node'];
-  takeNo: number;
-  rules: Rules;
-  onDone: (ok: boolean) => void;
-}) {
+type TrialIns = Extract<Instr, { op: 'take' | 'exam' | 'drill' }>;
+
+function TrialView({ trial, takeNo, rules, onDone }: { trial: TrialIns; takeNo: number; rules: Rules; onDone: (ok: boolean) => void }) {
+  const node = trial.node;
   const t = tableById(node.table);
-  const [clapped, setClapped] = useState(false);
+  const withClap = node.t === 'exam' || node.clap !== false;
+  const [clapped, setClapped] = useState(!withClap);
   useEffect(() => {
+    if (clapped) return;
     const id = window.setTimeout(() => setClapped(true), 1400);
     return () => window.clearTimeout(id);
-  }, []);
-  const sceneNo = 'scene' in node ? node.scene : undefined;
-  const label = kind === 'exam' ? `ESSAIS CAMÉRA — PRISE ${takeNo}` : sceneNo !== undefined ? `SCÈNE ${sceneNo} — PRISE ${takeNo}` : `RÉPÉTITION — PRISE ${takeNo}`;
+  }, [clapped]);
+  const sceneNo = node.t === 'exam' ? undefined : node.scene;
+  const label =
+    node.t === 'exam' ? `ESSAIS CAMÉRA — PRISE ${takeNo}` : sceneNo !== undefined ? `SCÈNE ${sceneNo} — PRISE ${takeNo}` : `RÉPÉTITION — PRISE ${takeNo}`;
   if (!clapped) return <Clap label={label} />;
+  const tRules = tableRules(rules, t);
+  const done = (_s: number, ok: boolean) => onDone(ok);
+  let body: ReactNode;
+  if (node.t === 'drill') {
+    const common = { count: node.count, goal: node.goal, onDone: done, design: t };
+    switch (node.kind) {
+      case 'count':
+        body = <RunningDrill {...common} cards={node.cards ?? 10} ms={node.ms ?? 900} perStep={node.pairs ? 2 : 1} />;
+        break;
+      case 'truecount':
+        body = <TrueDrill {...common} guides={node.guides} />;
+        break;
+      case 'bet':
+        body = <BetDrill {...common} fromRc={node.fromRc} showRamp={!node.fromRc} />;
+        break;
+      case 'deviation':
+        body = <DeviationDrill {...common} rules={tRules} only={node.only} />;
+        break;
+      case 'chatter': {
+        const lines = (node.lines ?? []).map((l) => {
+          const ch = characterById(l.who);
+          return { name: ch?.name ?? (l.who === 'moi' ? 'Toi' : l.who), color: ch?.color ?? '#fff', text: l.text, replies: l.replies };
+        });
+        const asker = characterById(node.asker ?? 'josiane')?.name ?? 'Josiane';
+        body = <ChatterDrill {...common} lines={lines} cards={node.cards ?? 12} ms={node.ms ?? 1000} asker={asker} />;
+        break;
+      }
+    }
+  } else {
+    body = (
+      <DecisionRun
+        rules={tRules}
+        design={t}
+        dealerName={t?.dealer ? characterById(t.dealer)?.name : undefined}
+        families={node.t === 'take' ? node.families : undefined}
+        count={node.count}
+        goal={node.goal}
+        mode={node.t}
+        seconds={node.t === 'exam' ? node.seconds : undefined}
+        onDone={done}
+      />
+    );
+  }
   return (
     <div className="trial">
       <div className="trial-head">
         <span className="rec">● REC</span>
         <span>{t?.casino ?? 'Table'}</span>
-        <span>PRISE {takeNo}</span>
+        <span>{withClap ? `PRISE ${takeNo}` : 'SANS COUPE'}</span>
       </div>
-      <DecisionRun
-        rules={tableRules(rules, t)}
-        design={t}
-        dealerName={t?.dealer ? characterById(t.dealer)?.name : undefined}
-        families={'families' in node ? node.families : undefined}
-        count={node.count}
-        goal={node.goal}
-        mode={kind}
-        seconds={'seconds' in node ? node.seconds : undefined}
-        onDone={(_s, ok) => onDone(ok)}
-      />
+      {body}
+    </div>
+  );
+}
+
+/** Question à choix : une mauvaise réponse montre pourquoi, puis l'épreuve recommence (branche fail). */
+function QuizView({ node, onDone }: { node: Extract<Instr, { op: 'quiz' }>['node']; onDone: (ok: boolean) => void }) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const pick = chosen !== null ? node.options[chosen] : null;
+  return (
+    <div className="quiz">
+      <p className="quiz-prompt">{node.prompt}</p>
+      {node.options.map((o, i) => (
+        <button
+          key={i}
+          className={`choice-btn${chosen === i ? (o.good ? ' good' : ' bad') : ''}`}
+          data-good={import.meta.env.DEV ? String(o.good) : undefined}
+          disabled={chosen !== null}
+          style={{ animationDelay: `${i * 70}ms` }}
+          onClick={() => setChosen(i)}
+        >
+          {o.text}
+        </button>
+      ))}
+      {pick && (
+        <div className={`pick-why ${pick.good ? 'good' : 'bad'}`}>
+          <p>{pick.why}</p>
+          <button className="btn primary" onClick={() => onDone(pick.good)}>
+            Continuer
+          </button>
+        </div>
+      )}
     </div>
   );
 }

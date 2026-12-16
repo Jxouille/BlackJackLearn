@@ -145,6 +145,20 @@ export const CHARACTERS: Character[] = [
       face: 'fin',
     },
   },
+  // Le figurant : le croupier des rushes de Cannes (2009), qui fait le geste américain interdit.
+  {
+    id: 'figurant',
+    name: 'Le figurant',
+    color: '#d9c38f',
+    portrait: {
+      skin: '#e7c3a2',
+      hair: { style: 'plaque', color: '#8a8a8a' },
+      outfit: { style: 'gilet-croupier', color: '#151515', accent: '#e3b955' },
+      accessories: ['moustache', 'noeud-pap'],
+      age: 'age',
+      face: 'rond',
+    },
+  },
   // Croupier anonyme du Belle Rive (Aix-les-Bains), tables Violette, Rouge et Verte.
   {
     id: 'croupier',

@@ -58,6 +58,8 @@ function Scene({ loc, night }: { loc: LocationId; night: boolean }) {
       return <Salon />;
     case 'surveillance':
       return <Surveillance />;
+    case 'salle-nuit':
+      return <SalleNuit />;
   }
 }
 
@@ -443,6 +445,73 @@ function Bureau({ night }: { night: boolean }) {
       {[0, 1, 2, 3].map((k) => (
         <rect key={k} x={60 + k * 2} y={426 - k * 8} width="110" height="8" fill={k % 2 ? '#f3efe4' : '#e8e0d0'} />
       ))}
+    </g>
+  );
+}
+
+/** Silhouette de joueur anonyme assis, de dos. */
+function Gambler({ x, y, s = 1, hat = false }: { x: number; y: number; s?: number; hat?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} fill="#07060a">
+      <path d="M-30 60 Q-32 18 -12 10 L12 10 Q32 18 30 60 Z" />
+      <circle cx="0" cy="-4" r="15" />
+      {hat && <path d="M-22 -10 H22 L16 -16 H-16 Z M-12 -16 V-28 H12 V-16 Z" />}
+    </g>
+  );
+}
+
+/** Salle de jeu à 3 h du matin : néons, fumée, joueurs anonymes, une table qui brille. */
+function SalleNuit() {
+  return (
+    <g>
+      <rect width="400" height="700" fill="#0a0710" />
+      {/* Mur sombre, plafond bas */}
+      <rect y="0" width="400" height="300" fill="#120c18" />
+      <rect y="292" width="400" height="8" fill="#1d1424" />
+      {/* Enseignes néon */}
+      <g className="neon">
+        <text x="200" y="120" textAnchor="middle" fontSize="44" fontWeight="800" fill="none" stroke="#ff4fa3" strokeWidth="3" letterSpacing="4">
+          BLACKJACK
+        </text>
+        <text x="200" y="120" textAnchor="middle" fontSize="44" fontWeight="800" fill="#ff4fa3" opacity="0.25" letterSpacing="4">
+          BLACKJACK
+        </text>
+      </g>
+      <g className="flicker d2">
+        <text x="200" y="170" textAnchor="middle" fontSize="20" fill="none" stroke="#3fe0e8" strokeWidth="1.6" letterSpacing="6">
+          OUVERT 24 / 24
+        </text>
+      </g>
+      <circle cx="200" cy="120" r="170" fill="#ff4fa3" opacity="0.06" />
+      {/* Machines à sous au fond */}
+      {[30, 90, 310, 370].map((x, i) => (
+        <g key={x}>
+          <rect x={x - 22} y="210" width="44" height="90" rx="6" fill="#1b1226" stroke="#3b2a4a" />
+          <rect x={x - 15} y="222" width="30" height="22" fill={i % 2 ? '#3fe0e8' : '#ffcf4a'} opacity="0.55" className={`blink b${(i % 2) + 1}`} />
+        </g>
+      ))}
+      {/* Sol moquette */}
+      <rect y="300" width="400" height="400" fill="#1a0f1a" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <circle key={i} cx={(i * 53) % 400} cy={340 + ((i * 97) % 300)} r="9" fill="none" stroke="#2c1a2c" strokeWidth="3" />
+      ))}
+      {/* Lampe basse au-dessus de la table */}
+      <path d="M200 0 V300" stroke="#2a2030" strokeWidth="2" />
+      <path d="M150 300 L250 300 L232 278 L168 278 Z" fill="#2b2433" />
+      <path d="M168 300 L232 300 L320 560 L80 560 Z" fill="url(#bd-beam)" opacity="0.55" className="flicker" />
+      {/* Table et joueurs */}
+      <ellipse cx="200" cy="560" rx="170" ry="60" fill="#0b4a35" stroke="#4a2c18" strokeWidth="10" />
+      <ellipse cx="200" cy="556" rx="120" ry="34" fill="none" stroke="#e3b955" strokeOpacity="0.35" strokeWidth="1.5" />
+      <Gambler x={60} y={560} s={1.25} hat />
+      <Gambler x={340} y={565} s={1.3} />
+      <Gambler x={130} y={610} s={1.5} />
+      {/* Fumée */}
+      <g className="sway" opacity="0.18">
+        <path d="M40 260 Q120 220 200 250 T380 240" stroke="#cbb8d8" strokeWidth="18" fill="none" strokeLinecap="round" />
+      </g>
+      <g className="sway rev" opacity="0.12">
+        <path d="M0 330 Q90 300 180 320 T400 310" stroke="#cbb8d8" strokeWidth="24" fill="none" strokeLinecap="round" />
+      </g>
     </g>
   );
 }

@@ -197,7 +197,7 @@ export const CH09: Chapter = {
       id: 'c09-s3',
       title: 'Deux tapes',
       nodes: [
-        { t: 'bg', loc: 'casino', time: 'nuit', cut: 'iris' },
+        { t: 'bg', loc: 'salle-nuit', time: 'nuit', cut: 'iris' },
         { t: 'cinema', on: true },
         { t: 'place', text: 'Aix — 2 h 47' },
         { t: 'cast', left: null, right: 'moi' },

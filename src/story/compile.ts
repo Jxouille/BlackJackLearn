@@ -8,7 +8,12 @@
 import type { Node } from './types.ts';
 
 /** Instruction d'affichage : un nœud « simple » tel quel. */
-export type DisplayNode = Exclude<Node, { t: 'choice' } | { t: 'if' } | { t: 'take' } | { t: 'pick' } | { t: 'exam' }>;
+export type DisplayNode = Exclude<Node, { t: 'choice' } | { t: 'if' } | { t: 'take' } | { t: 'pick' } | { t: 'exam' } | { t: 'drill' } | { t: 'quiz' }>;
+
+/** Les nœuds « épreuve » : réussite → suite, échec → branche fail puis on recommence. */
+export type TrialNode = Extract<Node, { t: 'take' | 'pick' | 'exam' | 'drill' | 'quiz' }>;
+export const TRIAL_OPS = ['take', 'pick', 'exam', 'drill', 'quiz'] as const;
+export type TrialOp = (typeof TRIAL_OPS)[number];
 
 export type Instr =
   | { op: 'show'; node: DisplayNode }
@@ -17,7 +22,14 @@ export type Instr =
   | { op: 'if'; flag?: string; rel?: { who: string; min: number }; elseTo: number }
   | { op: 'take'; node: Extract<Node, { t: 'take' }>; successTo: number; failTo: number }
   | { op: 'pick'; node: Extract<Node, { t: 'pick' }>; successTo: number; failTo: number }
-  | { op: 'exam'; node: Extract<Node, { t: 'exam' }>; successTo: number; failTo: number };
+  | { op: 'exam'; node: Extract<Node, { t: 'exam' }>; successTo: number; failTo: number }
+  | { op: 'drill'; node: Extract<Node, { t: 'drill' }>; successTo: number; failTo: number }
+  | { op: 'quiz'; node: Extract<Node, { t: 'quiz' }>; successTo: number; failTo: number };
+
+/** Vrai pour une instruction d'épreuve. */
+export function isTrial(ins: Instr | undefined): ins is Extract<Instr, { op: TrialOp }> {
+  return !!ins && (TRIAL_OPS as readonly string[]).includes(ins.op);
+}
 
 export function compileScene(nodes: Node[]): Instr[] {
   const out: Instr[] = [];
@@ -57,10 +69,12 @@ export function compileScene(nodes: Node[]): Instr[] {
         }
         case 'take':
         case 'pick':
-        case 'exam': {
+        case 'exam':
+        case 'drill':
+        case 'quiz': {
           // Réussite → branche success puis suite. Échec → branche fail puis on REJOUE l'épreuve.
           const at = out.length;
-          const instr = { op: n.t, node: n, successTo: -1, failTo: -1 } as Extract<Instr, { op: 'take' | 'pick' | 'exam' }>;
+          const instr = { op: n.t, node: n, successTo: -1, failTo: -1 } as Extract<Instr, { op: TrialOp }>;
           out.push(instr);
           instr.successTo = out.length;
           emit(n.success ?? []);

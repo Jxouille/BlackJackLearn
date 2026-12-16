@@ -6,11 +6,15 @@
 import { FAMILIES } from '../strategy/principles.ts';
 import { compileScene } from './compile.ts';
 import type { Node, StoryData } from './types.ts';
+import { DEVIATION_SPECS, FR_INDICES } from '../strategy/deviations.ts';
+
+const DRILLS = new Set(['count', 'truecount', 'bet', 'deviation', 'chatter']);
+const DEVS = new Set(DEVIATION_SPECS.map((d) => d.id));
 
 const CARD = /^(A|[2-9]|10|J|Q|K)[♠♥♦♣]$/;
-const LOCS = new Set(['casino', 'table', 'bar', 'plateau', 'loge', 'hotel', 'terrasse', 'parking', 'projection', 'bureau', 'salon', 'surveillance', 'noir']);
+const LOCS = new Set(['casino', 'table', 'bar', 'plateau', 'loge', 'hotel', 'terrasse', 'parking', 'projection', 'bureau', 'salon', 'surveillance', 'salle-nuit', 'noir']);
 const MOODS = new Set(['neutre', 'content', 'rire', 'fache', 'surpris', 'triste', 'narquois', 'inquiet']);
-const CAMS = new Set(['large', 'gros-plan', 'travelling', 'zoom', 'tremble']);
+const CAMS = new Set(['large', 'gros-plan', 'travelling', 'zoom', 'tremble', 'arret']);
 const CUTS = new Set(['sec', 'noir', 'volet', 'iris', 'blanc']);
 
 export function validateStory(data: StoryData): string[] {
@@ -62,6 +66,29 @@ export function validateStory(data: StoryData): string[] {
           if (!tables.has(n.table)) errors.push(`${where} : table inconnue « ${n.table} »`);
           if (n.goal > n.count || n.goal < 1) errors.push(`${where} : objectif ${n.goal}/${n.count} impossible`);
           if (n.t === 'take') for (const f of n.families ?? []) if (!families.has(f)) errors.push(`${where} : famille inconnue « ${f} »`);
+          walk(where, n.success ?? []);
+          walk(where, n.fail ?? []);
+          break;
+        case 'drill': {
+          if (!tables.has(n.table)) errors.push(`${where} : table inconnue « ${n.table} »`);
+          if (n.goal > n.count || n.goal < 1) errors.push(`${where} : objectif ${n.goal}/${n.count} impossible`);
+          if (!DRILLS.has(n.kind)) errors.push(`${where} : épreuve inconnue « ${n.kind} »`);
+          for (const id of n.only ?? []) if (!DEVS.has(id)) errors.push(`${where} : écart inconnu « ${id} »`);
+          if (n.only && n.only.some((id) => FR_INDICES[id] === null)) errors.push(`${where} : écart sans intérêt en France dans « only »`);
+          if (n.kind === 'chatter' && !(n.lines && n.lines.length > 0)) errors.push(`${where} : épreuve « chatter » sans répliques`);
+          for (const l of n.lines ?? []) {
+            who(where, l.who);
+            if (l.text.length > 140) errors.push(`${where} : réplique d’épreuve trop longue « ${l.text.slice(0, 40)}… »`);
+            for (const r of l.replies ?? []) if (r.length > 60) errors.push(`${where} : réponse trop longue « ${r.slice(0, 40)}… »`);
+          }
+          who(where, n.asker);
+          walk(where, n.success ?? []);
+          walk(where, n.fail ?? []);
+          break;
+        }
+        case 'quiz':
+          if (n.options.length < 2) errors.push(`${where} : une question doit avoir au moins 2 réponses`);
+          if (!n.options.some((o) => o.good)) errors.push(`${where} : aucune bonne réponse`);
           walk(where, n.success ?? []);
           walk(where, n.fail ?? []);
           break;

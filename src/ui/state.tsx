@@ -17,7 +17,9 @@ export type Screen =
   | { name: 'notebook' }
   | { name: 'principles' }
   | { name: 'about' }
-  | { name: 'settings' };
+  | { name: 'settings' }
+  | { name: 'counting' }
+  | { name: 'bankroll' };
 
 interface AppCtx {
   progress: Progress;
